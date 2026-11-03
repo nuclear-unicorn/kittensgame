@@ -621,6 +621,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			{name: 	"blueprint", val: 375}
 		],
 		unlocks: {
+			spaceMission: ["duneMission"],
 			upgrades: ["thoriumReactors", "thoriumEngine", "qdot"],
 			crafts: ["thorium"]
 		}
@@ -689,6 +690,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			{name : "relic",   val: 1}
 		],
 		unlocks: {
+			spaceMission: ["kairoMission"],
 			tech: ["terraformation"],
 			upgrades: ["amReactors", "amBases", "amDrive", "amFission"]
 		}
