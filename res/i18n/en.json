@@ -1710,6 +1710,8 @@
     "space.planet.umbra.hrHarvester.desc": "Hawking Radiation Harvester. Operates on the energy of the black hole evaporation. Every HR Harvester generates 1W of energy which slowly increases over time.",
     "space.planet.umbra.navigationRelay.label": "Navigation Relay",
     "space.planet.umbra.navigationRelay.desc": "Increase your crew cap by one",
+    "space.planet.umbra.quantumMesh.label": "Quantum Mesh",
+    "space.planet.umbra.quantumMesh.desc": "Captures antimatter from the matter fields imbalanced by the black hole.",
     "space.planet.umbra.spaceShuttle.label": "Space Shuttle",
     "space.planet.umbra.spaceShuttle.desc": "Staffed with science crew",
     "space.planet.yarn.label": "Yarn",

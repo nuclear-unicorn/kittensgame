@@ -824,6 +824,25 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 						(1 + game.getUnlimitedDR(yearBonus, 0.075) * 0.01) *
 						(1 + game.getEffect("umbraBoostRatio"));
 				}
+			}, {
+				name: "quantumMesh",
+				label: $I("space.planet.umbra.quantumMesh.label"),
+				description: $I("space.planet.umbra.quantumMesh.desc"),
+				unlocked: false,
+				requiredTech: ["antimatter"],
+				priceRatio: 1.25, //TODO: check if we should increase this
+				prices: [
+					{name: "antimatter", val: 2000 },
+					{name: "science", val: 25e6 },
+					{name: "relic", val: 500 },
+					{name: "thorium", val: 7500 }
+				],
+				effects: {
+					"antimatterProduction": 0.5,
+					"antimatterMax": 200,
+					"energyConsumption": 100
+				},
+				//TODO: Add upgrades which increase these values
 			},{
 				name: "navigationRelay",
 				label: $I("space.planet.umbra.navigationRelay.label"),
