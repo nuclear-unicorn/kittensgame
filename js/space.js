@@ -842,7 +842,33 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 					"antimatterMax": 200,
 					"energyConsumption": 100
 				},
-				//TODO: Add upgrades which increase these values
+				calculateEffects: function(self, game) {
+					var umbraRatio = game.getEffect("umbraBoostRatio"); //Provided by Void Rifts
+					var amProductionRatio = 1 + umbraRatio;
+					var amStorageRatio = 1 + umbraRatio;
+					var energyConsumptionRatio = 1;
+
+					//Calculate multipliers based on the Workshop Upgrades the player has:
+					if (game.workshop.get("recombinantCoherence").researched) {
+						amProductionRatio *= 2;
+					}
+					if (game.workshop.get("latticeQcd").researched) {
+						var aiCores = game.bld.get("aiCore").on * (1 + game.getEffect("aiCoreUpgradeBonus"));
+						amProductionRatio *= 1 + 0.01 * aiCores;
+					}
+					if (game.workshop.get("octupoleWell").researched) {
+						amStorageRatio *= 2;
+						energyConsumptionRatio *= 0.8;
+					}
+
+					//Apply multipliers
+					self.effects["antimatterProduction"] = 0.5 * amProductionRatio;
+					self.effects["antimatterMax"] = 200 * amStorageRatio;
+					self.effects["energyConsumption"] = 100 * energyConsumptionRatio;
+				},
+				unlocks: {
+					upgrades: ["recombinantCoherence"]
+				}
 			},{
 				name: "navigationRelay",
 				label: $I("space.planet.umbra.navigationRelay.label"),

@@ -2151,7 +2151,7 @@ dojo.declare("classes.managers.BuildingsManager", com.nuclearunicorn.core.TabMan
 		},
 		upgrades: {
 			buildings: ["library"],
-			spaceBuilding: ["moonBase"]
+			spaceBuilding: ["moonBase", "quantumMesh"]
 		},
 		unlockScheme: {
 			name: "cyber",

@@ -2041,8 +2041,52 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 		effects: {
 			"routeSpeed" : 50
 		}
-	},
-	{
+	}, {
+		name: "recombinantCoherence",
+		label: $I("workshop.recombinantCoherence.label"),
+		description: $I("workshop.recombinantCoherence.desc"),
+		prices: [
+			{ name: "science", val: 50e6 },
+			{ name: "eludium", val: 10000 },
+			{ name: "scaffold", val: 1e9 },
+			{ name: "microchip", val: 10000 }
+		],
+		unlocks: {
+			upgrades: ["latticeQcd"]
+		},
+		evaluateLocks: function(game) {
+			return game.science.get("dimensionalPhysics").researched && game.space.getBuilding("quantumMesh").val > 0;
+		},
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
+	}, {
+		name: "latticeQcd",
+		label: $I("workshop.latticeQcd.label"),
+		description: $I("workshop.latticeQcd.desc"),
+		prices: [
+			{ name: "science", val: 100e6 },
+			{ name: "gflops", val: 25e6 }
+		],
+		unlocks: {
+			upgrades: ["octupoleWell"]
+		},
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
+	}, {
+		name: "octupoleWell",
+		label: $I("workshop.octupoleWell.label"),
+		description: $I("workshop.octupoleWell.desc"),
+		prices: [
+			{ name: "science", val: 500e6 },
+			{ name: "microchip", val: 750000 },
+			{ name: "temporalFlux", val: 3000 }
+		],
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
+	}, {
 		name: "spiceNavigation",
 		label: $I("workshop.spiceNavigation.label"),
 		description: $I("workshop.spiceNavigation.desc"),

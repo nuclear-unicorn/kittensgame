@@ -752,7 +752,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			{name : "science", val: 235000}
 		],
 		unlocks: {
-			upgrades: ["energyRifts", "lhc", "transportSuperposition"]
+			upgrades: ["energyRifts", "lhc", "transportSuperposition", "recombinantCoherence"]
 			// tech: ["artificialGravity"] -- see SPACE_EXPL feature flag
 		}
 	}, {
@@ -1126,7 +1126,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		blocks:["necrocracy", "radicalXenophobia"],
 		upgrades: {
 			buildings:["library"],
-			spaceBuilding: ["moonBase"]
+			spaceBuilding: ["moonBase", "quantumMesh"]
 		},
 	},
 	{

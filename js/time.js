@@ -602,7 +602,7 @@ dojo.declare("classes.managers.TimeManager", com.nuclearunicorn.core.TabManager,
             "globalResourceRatio": 0.02
         },
         upgrades: {
-            spaceBuilding: ["hrHarvester"]
+            spaceBuilding: ["hrHarvester", "quantumMesh"]
         },
         unlocked: false
     },{
