@@ -2170,8 +2170,20 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
             { name : "timeCrystal", val: 15 }
         ],
         unlocks: {
+		upgrades: ["voidMesh"],
             voidSpace: ["voidHoover", "voidRift"]
         }
+	}, {
+		name: "voidMesh",
+		label: $I("workshop.voidMesh.label"),
+		description: $I("workshop.voidMesh.desc"),
+		prices: [
+			{ name: "antimatter", val: 40000 },
+			{ name: "void", val: 1000 }
+		],
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
     },{
         name: "distorsion",
         label: $I("workshop.distorsion.label"),

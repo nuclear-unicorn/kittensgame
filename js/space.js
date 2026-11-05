@@ -840,13 +840,20 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 				effects: {
 					"antimatterProduction": 0.5,
 					"antimatterMax": 200,
-					"energyConsumption": 100
+					"energyConsumption": 100,
+					"voidHooverCostReduction": 0
 				},
 				calculateEffects: function(self, game) {
 					var umbraRatio = game.getEffect("umbraBoostRatio"); //Provided by Void Rifts
 					var amProductionRatio = 1 + umbraRatio;
 					var amStorageRatio = 1 + umbraRatio;
 					var energyConsumptionRatio = 1;
+
+					var yearBonus = game.calendar.darkFutureYears();
+					if (yearBonus < 0){
+						yearBonus = 0;
+					}
+					amProductionRatio *= (1 + game.getUnlimitedDR(yearBonus, 0.075) * 0.01);
 
 					//Calculate multipliers based on the Workshop Upgrades the player has:
 					if (game.workshop.get("recombinantCoherence").researched) {
@@ -860,6 +867,7 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 						amStorageRatio *= 2;
 						energyConsumptionRatio *= 0.8;
 					}
+					self.effects["voidHooverCostReduction"] = game.workshop.get("voidMesh").researched ? 0.01 : 0;
 
 					//Apply multipliers
 					self.effects["antimatterProduction"] = 0.5 * amProductionRatio;
