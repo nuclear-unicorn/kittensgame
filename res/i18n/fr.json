@@ -1513,7 +1513,7 @@
     "buildings.aicore.desc": "FelineOS, une intelligence artificielle dernier cri. Absolument inoffensif. Chaque niveau augmente la consommation d'énergie de +75%.",
     "buildings.aicore.flavor": "Nous pouvons je pense mettre nos différends de côté. Pour le bien de la science.",
     "space.planet.umbra.hrHarvester.label": "Récolteur RH",
-    "space.planet.umbra.hrHarvester.desc": "Récolteur de Radiation Hawking. Fonctionne sur l'énergie provenant de l'évaporation des trous noirs. Chaque récolteur RH produit 1W. Cette quyantité d'énergie augmente petit à petit au fil du temps.",
+    "space.planet.umbra.hrHarvester.desc": "Récolteur de Radiation Hawking. Fonctionne sur l'énergie provenant de l'évaporation des trous noirs. Chaque récolteur RH produit 1W. Cette quantité d'énergie augmente petit à petit au fil du temps.",
     "space.planet.umbra.label": "Ombre",
     "space.umbraMission.label": "Mission Ombre",
     "space.umbraMission.desc": "Ombre est un trou noir supermassif au cœur du système d’Hélios",
