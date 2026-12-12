@@ -973,6 +973,12 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 		}
 		dojo.toggleClass(this.domNode, "disabled", !this.model.enabled);
 		dojo.toggleClass(this.domNode, "limited", !this.model.enabled && !!this.model.resourceIsLimited);
+
+		//runs every tick, only touch the DOM on change
+		var ariaDisabled = this.model.enabled ? "false" : "true";
+		if (this.buttonTitle && this.buttonTitle.getAttribute("aria-disabled") !== ariaDisabled){
+			this.buttonTitle.setAttribute("aria-disabled", ariaDisabled);
+		}
 	},
 
 	update: function() {
@@ -999,9 +1005,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 			style: {
 				position: "relative",
 				display: this.model.visible ? "block" : "none"
-			},
-			"aria-description": this.model.description,
-			tabIndex: 0
+			}
 		}, btnContainer);
 
 		if (this.model.twoRow) {
@@ -1014,9 +1018,15 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 			title: this.model.description
 		}, this.domNode);
 
+		//the title is the focusable button: the sell/on/off links must stay siblings, a role=button would swallow them
 		this.buttonTitle = dojo.create("span", {
 			innerHTML: this.model.name,
 			className: "btnTitle",
+			role: "button",
+			tabIndex: 0,
+			"aria-disabled": this.model.enabled ? "false" : "true",
+			//attachTooltip fills #tooltip on focus, even when the popup itself stays hidden
+			"aria-describedby": "tooltip",
 			style: {}
 		}, this.buttonContent);
 
@@ -1031,6 +1041,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 		dojo.connect(this.domNode, "onclick", this, "onClick");
 		dojo.connect(this.domNode, "onkeypress", this, "onKeyPress");
+		dojo.connect(this.buttonTitle, "onkeydown", this, "onKeyDown");
 	},
 
 	animate: function(){
@@ -1054,11 +1065,33 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 		var result = this.controller.buyItem(this.model, event);
 		if (result.itemBought){
 			self.update();
+		} else {
+			this.announceFailure(result.reason);
+		}
+	},
+
+	/* A failed click is silent on screen (just a disabled-looking button), so say why */
+	announceFailure: function(reason){
+		var key = {
+			"cannot-afford": "ui.web.aria.cannot.afford",
+			"already-bought": "ui.web.aria.already.bought",
+			"not-enabled": "ui.web.aria.not.available"
+		}[reason];
+		if (key) {
+			UIUtils.announce($I(key));
 		}
 	},
 
 	onKeyPress: function(e){
-		if (e.key == "Enter"){
+		//Enter on a sell/on/off link must not also buy the building
+		if (e.key == "Enter" && (e.target === this.buttonTitle || e.target === this.domNode)){
+			this.onClick(e);
+		}
+	},
+
+	onKeyDown: function(e){
+		if (e.key == " " && !e.repeat){
+			e.preventDefault();
 			this.onClick(e);
 		}
 	},
@@ -1143,6 +1176,9 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 					cursor: "pointer"
 				}
 			}, null);
+		if (linkModel.ariaLabel) {
+			link.setAttribute("aria-label", linkModel.ariaLabel);
+		}
 
 		var linkHandler = dojo.connect(link, "onclick", this, dojo.partial(function(handler, event){
 			event.stopPropagation();
@@ -1215,8 +1251,13 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 			innerHTML: links[0].title,
 			title: links[0].alt || links[0].title
 		}, linksDiv);
+		if (links[0].ariaLabel) {
+			link.setAttribute("aria-label", links[0].ariaLabel);
+		}
 
 		linksTooltip.style.left = link.offsetLeft + 'px'; //hack hack hack
+		//dropdown after its trigger, so Tab walks forward into it
+		dojo.place(linksTooltip, linksDiv, "last");
 
 		dojo.connect(link, "onclick", this, dojo.partial(function(handler, event){
 			event.stopPropagation();
@@ -1241,6 +1282,13 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 		dojo.connect(linksDiv, "onmouseover", this, dojo.partial(function(tooltip){ dojo.style(tooltip, "display", "block"); }, linksTooltip));
 		dojo.connect(linksDiv, "onmouseout", this,  dojo.partial(function(tooltip){ dojo.style(tooltip, "display", "none"); }, linksTooltip));
+		//keyboard: unfold the dropdown while focus is anywhere inside it
+		linksDiv.addEventListener("focusin", function(){ linksTooltip.style.display = "block"; });
+		linksDiv.addEventListener("focusout", function(e){
+			if (!linksDiv.contains(/** @type {Node|null} */ (e.relatedTarget))) {
+				linksTooltip.style.display = "none";
+			}
+		});
 
 		for (var i = 1; i < links.length; i++){
 
@@ -1253,6 +1301,9 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 					display: "block",
 				}
 			}, linksTooltip);
+			if (links[i].ariaLabel) {
+				link.setAttribute("aria-label", links[i].ariaLabel);
+			}
 
 			dojo.connect(link, "onclick", this, dojo.partial(function(handler, event){
 				event.stopPropagation();
@@ -1705,6 +1756,9 @@ dojo.declare("com.nuclearunicorn.game.ui.ButtonModern", com.nuclearunicorn.game.
 			buttonLink.link.textContent = modelLink.title;
 			if (modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
 			if (modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
+			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") !== modelLink.ariaLabel) {
+				buttonLink.link.setAttribute("aria-label", modelLink.ariaLabel);
+			}
 			dojo.style(buttonLink.link, "display", modelLink.visible === undefined || modelLink.visible ? "" : "none");
 		}
 	},
@@ -1733,6 +1787,7 @@ var BuildingBtnController = dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn
 				title:  model.metadata.on ? $I("btn.on.minor") : $I("btn.off.minor"),
 				tooltip: model.metadata.on ? $I("btn.on.tooltip") : $I("btn.off.tooltip"),
 				cssClass: model.metadata.on ? "bld-on" : "bld-off",
+				ariaLabel: $I("ui.web.aria.labeled", [model.metadata.label, model.metadata.on ? $I("btn.on.tooltip") : $I("btn.off.tooltip")]),
 				//reserved for mobile
 				//if you remove it one more time I will find where you live
 				enabled: model.metadata.val > 0,
@@ -1747,6 +1802,7 @@ var BuildingBtnController = dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn
 			model.toggleAutomationLink = {
 				title: model.metadata.isAutomationEnabled ? "A" : "*",
 				tooltip: model.metadata.isAutomationEnabled ? $I("btn.aon.tooltip") : $I("btn.aoff.tooltip"),
+				ariaLabel: $I("ui.web.aria.labeled", [model.metadata.label, model.metadata.isAutomationEnabled ? $I("btn.aon.tooltip") : $I("btn.aoff.tooltip")]),
 				//reserved for mobile
 				//if you remove it one more time I will find where you live
 				enabled: model.metadata.val > 0,
@@ -2003,6 +2059,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			if (!this.sellHref){
 				this.sellHref = this.addLink({
 					title: $I("btn.sell.minor"),
+					ariaLabel: $I("ui.web.aria.labeled", [building.label, $I("btn.sell.minor")]),
 					handler: function(event) {
 						this.sell(event);
 					}
@@ -2024,6 +2081,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			this.remove = this.addLinkList([
 			   {
 				id: "off1",
+				ariaLabel: $I("ui.web.aria.bld.off", [building.label, 1]),
 				title: "-",
 				handler: function(){
 					this.controller.off(this.model);
@@ -2031,6 +2089,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			   },
 			   {
 				id: "off25",
+				ariaLabel: $I("ui.web.aria.bld.off", [building.label, 25]),
 				title: "-25",
 				handler: function(){
 					this.controller.off(this.model,25);
@@ -2038,6 +2097,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			   },
 			   {
 				id: "offAll",
+				ariaLabel: $I("ui.web.aria.bld.off", [building.label, $I("btn.all.minor")]),
 				title: "-" + $I("btn.all.minor"),
 				handler: function(){
 					this.controller.offAll(this.model);
@@ -2048,6 +2108,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			this.add = this.addLinkList([
 			   {
 				id: "add1",
+				ariaLabel: $I("ui.web.aria.bld.on", [building.label, 1]),
 				title: "+",
 				handler: function(){
 					this.controller.on(this.model);
@@ -2055,6 +2116,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			   },
 			   {
 				id: "add25",
+				ariaLabel: $I("ui.web.aria.bld.on", [building.label, 25]),
 				title: "+25",
 				handler: function(){
 					this.controller.on(this.model,25);
@@ -2062,6 +2124,7 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			   },
 			   {
 				id: "add",
+				ariaLabel: $I("ui.web.aria.bld.on", [building.label, $I("btn.all.minor")]),
 				title: "+" + $I("btn.all.minor"),
 				handler: function(){
 					this.controller.onAll(this.model);
@@ -2533,7 +2596,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Spacer", null, {
 	},
 
 	render: function(container){
-		dojo.create("div", { innerHTML: this.title, className: "spacer"}, container);
+		dojo.create("div", { innerHTML: this.title, className: "spacer", role: "heading", "aria-level": 3}, container);
 	},
 
 	update: function(){
@@ -2653,6 +2716,8 @@ dojo.declare("com.nuclearunicorn.game.ui.Panel", [com.nuclearunicorn.game.ui.Con
 		this.toggle = dojo.create("div", {
 			innerHTML: this.collapsed ? "+" : "-",
 			tabIndex: 0,
+			role: "button",
+			"aria-expanded": this.collapsed ? "false" : "true",
 			className: "toggle" + (this.collapsed ? " collapsed" : ""),
 			style: {
 				float: "right"
@@ -2661,8 +2726,12 @@ dojo.declare("com.nuclearunicorn.game.ui.Panel", [com.nuclearunicorn.game.ui.Con
 
 		this.title = dojo.create("div", {
 			innerHTML: this.name,
-			className: "title"
+			className: "title",
+			role: "heading",
+			"aria-level": 2
 		}, panel);
+		//otherwise the toggle reads as "minus"
+		this.toggle.setAttribute("aria-label", this.title.textContent || "");
 
 		this.contentDiv = dojo.create("div", {
 			className: "container",
@@ -2688,7 +2757,8 @@ dojo.declare("com.nuclearunicorn.game.ui.Panel", [com.nuclearunicorn.game.ui.Con
 
 
 	onKeyPress: function(event){
-		if (event.key == "Enter"){
+		if (event.key == "Enter" || event.key == " "){
+			event.preventDefault();
 			this.collapse(!this.collapsed);
 		}
 	},
@@ -2698,6 +2768,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Panel", [com.nuclearunicorn.game.ui.Con
 
 		$(this.contentDiv).toggle(!isCollapsed);
 		this.toggle.innerHTML = isCollapsed ? "+" : "-";
+		this.toggle.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
 
 		this.onToggle(isCollapsed);
 		var hasClassCollapsed = dojo.hasClass(this.toggle, "collapsed");
@@ -2834,15 +2905,18 @@ var UIUtils = {
 		dojo.connect(container, "onmouseout", this, function(){
 			UIUtils.hideTooltip(game);
 		});
-		
-		dojo.connect(container, "onkeydown", this, function(e){
-			if (e.code == "Space"){
-				e.stopPropagation();
-				e.preventDefault();
 
-				showTooltip();
-				tooltip.focus();
+		//#tooltip is the aria-describedby target, so fill it on focus; show the popup to keyboard users only
+		container.addEventListener("focusin", function(e){
+			tooltip.innerHTML = dojo.hitch(game, htmlProvider)();
+			if (UIUtils.isKeyboardNav) {
+				showTooltip(e);
+			} else {
+				e.stopPropagation();
 			}
+		});
+		container.addEventListener("focusout", function(){
+			UIUtils.hideTooltip(game);
 		});
 
 		return htmlProvider;
@@ -2851,5 +2925,41 @@ var UIUtils = {
 		game.tooltipUpdateFunc = null;
 		game.tooltipOwnerDomNode = null;
 		dojo.style(dojo.byId("tooltip"), "display", "none");
+	},
+
+	/* True while the player drives the UI with the keyboard, false after a mouse/touch press */
+	isKeyboardNav: false,
+
+	/* Speaks text through the polite live region; a fresh node each time so a repeated message is read again */
+	announce: function(text){
+		var region = document.getElementById("a11yAnnouncer");
+		if (region) {
+			var msg = document.createElement("div");
+			msg.textContent = text;
+			region.replaceChildren(msg);
+		}
+	},
+
+	/* Child-index path from container to the focused element, to refocus it after a full re-render */
+	captureFocus: function(container){
+		var el = /** @type {Element|null} */ (document.activeElement);
+		if (!el || el === container || !container.contains(el)) {
+			return null;
+		}
+		var path = [];
+		for (; el && el !== container; el = el.parentElement) {
+			path.unshift(Array.prototype.indexOf.call(/** @type {Element} */ (el.parentElement).children, el));
+		}
+		return path;
+	},
+
+	restoreFocus: function(container, path){
+		var el = path && container;
+		for (var i = 0; el && i < path.length; i++) {
+			el = el.children[path[i]];
+		}
+		if (el && el !== container) {
+			el.focus({preventScroll: true});
+		}
 	}
 };

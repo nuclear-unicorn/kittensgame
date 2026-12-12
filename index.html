@@ -328,9 +328,10 @@
 
 
 	<body>
+		<div id="a11yAnnouncer" class="sr-only" aria-live="polite"></div>
 		<div id="gamePageContainer">
 
-			<div id="topBar" aria-label="Header panel" data-i18n-aria-label="ui.web.aria.header">
+			<div id="topBar" role="banner" aria-label="Header panel" data-i18n-aria-label="ui.web.aria.header">
 				<div style="padding-left: 10px; min-width: 0px; max-width: 400px; overflow: hidden; text-overflow: ellipsis;">
 					<span class="gameTitle" data-i18n="ui.web.title.short">Kittens Game </span>
 					<span style="font-size: small;">
@@ -338,7 +339,7 @@
 					</span>
 					<!--- a Dark Souls of incremental gaming -->
 
-					<a href="#" style="color: red">
+					<a href="#" style="color: red" aria-hidden="true" tabindex="-1">
 						<!-- nothing exceptional there so far -->
 					</a>
 
@@ -388,9 +389,9 @@
 				</div>
 			</div>
 
-			<div id="previewBanner" style="display: none;" aria-label="Read-only preview banner" data-i18n-aria-label="ui.web.aria.preview"></div>
+			<div id="previewBanner" style="display: none;" role="region" aria-label="Read-only preview banner" data-i18n-aria-label="ui.web.aria.preview"></div>
 
-			<div id="loadingContainer" aria-label="Loading screen" data-i18n-aria-label="ui.web.aria.loading">
+			<div id="loadingContainer" role="region" aria-label="Loading screen" data-i18n-aria-label="ui.web.aria.loading">
 				<div class="content">
 					<span style="font-size:18px;"><img class="loader" width="16" height="16" src="res/ajax-loader.gif">&nbsp;<span data-i18n="ui.kgnet.loading">Loading...</span><br></span>
 					<br>
@@ -400,17 +401,17 @@
 			</div>
 
 			<div id="game" style="display:none;">
-				<div id="tooltip" class="button_tooltip" role="tooltip" tabindex="0"></div>
+				<div id="tooltip" class="button_tooltip" role="tooltip"></div>
 
 				<!-- LEFT -->
-				<div id="leftColumn" class="column" style="vertical-align: top;" aria-label="Resource panel" data-i18n-aria-label="ui.web.aria.resources">
+				<div id="leftColumn" class="column" style="vertical-align: top;" role="region" aria-label="Resource panel" data-i18n-aria-label="ui.web.aria.resources">
 					<div id="leftColumnViewport">
 						<span data-i18n="ui.kgnet.loading">Loading...</span>
 					</div>
 				</div>
 
 				<!-- MID -->
-				<div id="midColumn" style="vertical-align: top;" class="column" aria-label="Main panel" data-i18n-aria-label="ui.web.aria.main">
+				<div id="midColumn" style="vertical-align: top;" class="column" role="main" aria-label="Main panel" data-i18n-aria-label="ui.web.aria.main">
 					<div id="midColumnViewport" style="float:right; padding: 5px;">
 						<span data-i18n="ui.kgnet.loading">Loading...</span>
 					</div>
@@ -436,7 +437,7 @@
 				</div>
 
 				<!-- RIGHT -->
-				<div id="rightColumn" class="column" aria-label="Game log" data-i18n-aria-label="ui.web.aria.log">
+				<div id="rightColumn" class="column" role="complementary" aria-label="Game log" data-i18n-aria-label="ui.web.aria.log">
 					<div>
 						<span id="calendarSign" style="cursor:pointer;"></span><span id="calendarDiv" style="cursor:pointer;">Calendar :V</span>
 						<a id="dev_boostCalendar" href="#" onclick="dev_boostCalendar();" style="display: none; text-decoration: none; position: relative; left: 5px;">&gt;&gt;&gt;</a>
