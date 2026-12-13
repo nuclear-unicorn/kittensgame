@@ -982,6 +982,14 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 	},
 
 	update: function() {
+		//hidden buttons only check if they should reappear, no pricing
+		if (this.model && !this.model.visible) {
+			var visibilityModel = this.controller.initModel(this.opts);
+			this.controller.updateVisible(visibilityModel);
+			if (!visibilityModel.visible) {
+				return;
+			}
+		}
 		this.model = this.controller.fetchModel(this.opts);
 		this.updateEnabled();
 		this.updateVisible();
