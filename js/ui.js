@@ -776,7 +776,10 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
                 year = this.game.getDisplayValueExt(year, false, false, 0);
             }
 
-            calendarDiv.innerHTML = $I("calendar.year.full", [year.toLocaleString(), seasonTitle + mod, Math.floor(calendar.day)]);
+            var calendarHTML = $I("calendar.year.full", [year.toLocaleString(), seasonTitle + mod, Math.floor(calendar.day)]);
+            if (calendarDiv.renderedKey !== calendarHTML) {
+                calendarDiv.innerHTML = calendarDiv.renderedKey = calendarHTML;
+            }
             document.title = $I("navbar.title") + " - " + $I("calendar.year.full", [this.game.getDisplayValueExt(calendar.year), seasonTitle, Math.floor(calendar.day)]);
 
             if (this.game.ironWill && calendar.observeBtn) {
@@ -787,10 +790,14 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
             var cycle = calendar.cycles[calendar.cycle];
             if (cycle && this.game.science.get("astronomy").researched) {
                 calendarSignSpan.style.color = calendar.cycleYearColor();
-                calendarSignSpan.innerHTML = cycle.glyph + " ";
+                if (calendarSignSpan.renderedKey !== cycle.glyph) {
+                    calendarSignSpan.innerHTML = cycle.glyph + " ";
+                    calendarSignSpan.renderedKey = cycle.glyph;
+                }
             }
         } else {
             calendarDiv.textContent = seasonTitle;
+            calendarDiv.renderedKey = null;
         }
     },
     //--------------------------------------------
