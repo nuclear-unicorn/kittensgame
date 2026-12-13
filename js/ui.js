@@ -659,6 +659,10 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
     //---------------------------------------------------------------
     update: function(){
+        //the worker keeps ticking in background tabs, skip UI updates
+        if (document.hidden) {
+            return;
+        }
         //TODO: use ui managers?
 		this.updateTabs();
         this.updateFastHunt();
