@@ -740,6 +740,18 @@ var ButtonController = dojo.declare("com.nuclearunicorn.game.ui.ButtonController
 		}
 	},
 
+	/**
+	 * Lightweight visibility getter.
+	 * Syntaxic sugar for init/updateVisible
+	 * @param {Record<string, any>} options
+	 * @returns {boolean}
+	 */
+	isVisible: function(options) {
+		var model = this.initModel(options);
+		this.updateVisible(model);
+		return !!model.visible;
+	},
+
 	getPrices: function(model){
 		return model.options.prices || [];
 	},
@@ -976,27 +988,23 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 		//runs every tick, only touch the DOM on change
 		var ariaDisabled = this.model.enabled ? "false" : "true";
-		if (this.buttonTitle && this.buttonTitle.getAttribute("aria-disabled") !== ariaDisabled){
+		if (this.buttonTitle && this.buttonTitle.getAttribute("aria-disabled") != ariaDisabled){
 			this.buttonTitle.setAttribute("aria-disabled", ariaDisabled);
 		}
 	},
 
 	update: function() {
 		//hidden buttons only check if they should reappear, no pricing
-		if (this.model && !this.model.visible) {
-			var visibilityModel = this.controller.initModel(this.opts);
-			this.controller.updateVisible(visibilityModel);
-			if (!visibilityModel.visible) {
-				return;
-			}
+		if (this.model && !this.model.visible && !this.controller.isVisible(this.opts)) {
+			return;
 		}
 		this.model = this.controller.fetchModel(this.opts);
 		this.updateEnabled();
 		this.updateVisible();
 
 		//can be potentially dangerous given that we now have markup in the model titles
-		if (this.buttonTitle && this.buttonTitle.innerHTML != this.model.name){
-			this.buttonTitle.innerHTML = this.model.name;
+		if (this.buttonTitle){
+			UIUtils.setHTML(this.buttonTitle, this.model.name);
 		}
 	},
 
@@ -1092,7 +1100,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 	onKeyPress: function(e){
 		//Enter on a sell/on/off link must not also buy the building
-		if (e.key == "Enter" && (e.target === this.buttonTitle || e.target === this.domNode)){
+		if (e.key == "Enter" && (e.target == this.buttonTitle || e.target == this.domNode)){
 			this.onClick(e);
 		}
 	},
@@ -1761,10 +1769,10 @@ dojo.declare("com.nuclearunicorn.game.ui.ButtonModern", com.nuclearunicorn.game.
 				dojo.destroy(buttonLink.link);
 				return;
 			}
-			if (buttonLink.link.textContent !== modelLink.title) {buttonLink.link.textContent = modelLink.title;}
-			if (modelLink.cssClass && buttonLink.link.className !== modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
-			if (modelLink.tooltip && buttonLink.link.title !== modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
-			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") !== modelLink.ariaLabel) {
+			if (buttonLink.link.textContent != modelLink.title) {buttonLink.link.textContent = modelLink.title;}
+			if (modelLink.cssClass && buttonLink.link.className != modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
+			if (modelLink.tooltip && buttonLink.link.title != modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
+			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") != modelLink.ariaLabel) {
 				buttonLink.link.setAttribute("aria-label", modelLink.ariaLabel);
 			}
 			dojo.style(buttonLink.link, "display", modelLink.visible === undefined || modelLink.visible ? "" : "none");
@@ -2157,8 +2165,9 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 	update: function(){
 		this.inherited(arguments);
 
-		//we are calling update before render, panic flee
-		if (!this.buttonContent){
+		//we are calling update before render, panic flee;
+		//avoid updating model for hidden buttons (it adds up at scale pretty quickly)
+		if (!this.buttonContent || !this.model.visible){
 			return;
 		}
 
@@ -2862,6 +2871,19 @@ dojo.declare("com.nuclearunicorn.game.ui.tab", [com.nuclearunicorn.game.ui.Conte
  * }
  */
 var UIUtils = {
+	/**
+	 * Verify if html is actually different before setting innerHTML
+	 * innerHTML write is a heavy operation even if you update it to the identical string, 
+	 * cause it causes reparse and cascade DOM update
+	 * @param {HTMLElement & {_html?: string}} node
+	 * @param {string} html
+	 */
+	setHTML: function(node, html) {
+		if (node._html != html) {
+			node.innerHTML = node._html = html;
+		}
+	},
+
 	attachTooltip: function(game, container, topPosition, leftPosition, htmlProvider) {
 		var gameNode = dojo.byId("game");
 		var tooltip = dojo.byId("tooltip");
@@ -2945,11 +2967,11 @@ var UIUtils = {
 	/* Child-index path from container to the focused element, to refocus it after a full re-render */
 	captureFocus: function(container){
 		var el = /** @type {Element|null} */ (document.activeElement);
-		if (!el || el === container || !container.contains(el)) {
+		if (!el || el == container || !container.contains(el)) {
 			return null;
 		}
 		var path = [];
-		for (; el && el !== container; el = el.parentElement) {
+		for (; el && el != container; el = el.parentElement) {
 			path.unshift(Array.prototype.indexOf.call(/** @type {Element} */ (el.parentElement).children, el));
 		}
 		return path;
@@ -2960,7 +2982,7 @@ var UIUtils = {
 		for (var i = 0; el && i < path.length; i++) {
 			el = el.children[path[i]];
 		}
-		if (el && el !== container) {
+		if (el && el != container) {
 			el.focus({preventScroll: true});
 		}
 	}

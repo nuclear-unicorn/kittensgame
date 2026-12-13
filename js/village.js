@@ -5395,34 +5395,24 @@ dojo.declare("classes.ui.village.Census", null, {
 
 		//Update all existing records (the things currently displayed onscreen)
 		var isReadOnly = this.game.isReadOnly();
+		var isFractured = this.game.religion.getPact("fractured").val && this.game.getFeatureFlag("MAUSOLEUM_PACTS");
 		for (var i = 0; i < this.records.length; i++) {
 			var record = this.records[i];
 			var kitten = record.kitten;
 
 			//Kitten's name, age, trait, & rank
-			var contentHTML =
+			UIUtils.setHTML(record.content,
 				"<div class='info'>" + this.game.village.getStyledName(kitten) +
-				 ", " + ((this.game.religion.getPact("fractured").val && this.game.getFeatureFlag("MAUSOLEUM_PACTS"))? "???": kitten.age)
+				 ", " + (isFractured ? "???" : kitten.age)
 				+ " " + $I("village.census.age") + ", "
-				+ ((this.game.religion.getPact("fractured").val && this.game.getFeatureFlag("MAUSOLEUM_PACTS"))? "???": kitten.trait["title"])
+				+ (isFractured ? "???" : kitten.trait["title"])
 				+ (kitten.rank == 0 ? "" : " (" + $I("village.census.rank") + " " + kitten.rank + ")") + "</div>"
-				+ this.getSkillInfo(kitten);
-
-			//compare to the cached markup, innerHTML reads back normalized and never matches
-			if (record.contentHTML !== contentHTML) {
-				record.content.innerHTML = record.contentHTML = contentHTML;
-			}
+				+ this.getSkillInfo(kitten));
 
 			//Update links
 			dojo.style(record.promoteHref, "visibility", (!isReadOnly && this.game.village.sim.canPromote(kitten)) ? "visible" : "hidden");
-			var favoriteHTML = kitten.favorite ? "&#9733;" : "&#9734;"; //star-shaped link to reduce visual noise
-			if (record.favoriteHTML !== favoriteHTML) {
-				record.favoriteHref.innerHTML = record.favoriteHTML = favoriteHTML;
-			}
-			var leaderHTML = kitten.isLeader ? "&#9873;" : "&#9872;"; //flag-shaped link to reduce visual noise
-			if (record.leaderHTML !== leaderHTML) {
-				record.leaderHref.innerHTML = record.leaderHTML = leaderHTML;
-			}
+			UIUtils.setHTML(record.favoriteHref, kitten.favorite ? "&#9733;" : "&#9734;"); //star-shaped link to reduce visual noise
+			UIUtils.setHTML(record.leaderHref, kitten.isLeader ? "&#9873;" : "&#9872;"); //flag-shaped link to reduce visual noise
 			dojo.style(record.leaderHref, "visibility", this.game.challenges.isActive("anarchy") ? "hidden" : "visible");
 			dojo.style(record.unassignHref, "visibility", (!isReadOnly && kitten.job) ? "visible" : "hidden");
 		}
