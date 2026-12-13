@@ -3266,12 +3266,12 @@ dojo.declare("classes.village.KittenSim", null, {
 		}
 
 		var frequency = 1;
-		if (this.kittens.length > 100){
-			frequency = 5;	//update every 5 ticks
+		if (this.kittens.length > 1000){
+			frequency = 20;
 		} else if (this.kittens.length > 500){
-			frequency = 10;	//update every 10 ticks
-		} else if (this.kittens.length > 1000){
-			frequency = 20;	//update every 10 ticks
+			frequency = 10;
+		} else if (this.kittens.length > 100){
+			frequency = 5;
 		}
 
 		//----- WARNING: DO NOT OVERLOOK THIS -----
@@ -5400,19 +5400,29 @@ dojo.declare("classes.ui.village.Census", null, {
 			var kitten = record.kitten;
 
 			//Kitten's name, age, trait, & rank
-			record.content.innerHTML =
+			var contentHTML =
 				"<div class='info'>" + this.game.village.getStyledName(kitten) +
 				 ", " + ((this.game.religion.getPact("fractured").val && this.game.getFeatureFlag("MAUSOLEUM_PACTS"))? "???": kitten.age)
 				+ " " + $I("village.census.age") + ", "
 				+ ((this.game.religion.getPact("fractured").val && this.game.getFeatureFlag("MAUSOLEUM_PACTS"))? "???": kitten.trait["title"])
-				+ (kitten.rank == 0 ? "" : " (" + $I("village.census.rank") + " " + kitten.rank + ")") + "</div>";
-			//Kitten's skills
-			record.content.innerHTML += this.getSkillInfo(kitten);
+				+ (kitten.rank == 0 ? "" : " (" + $I("village.census.rank") + " " + kitten.rank + ")") + "</div>"
+				+ this.getSkillInfo(kitten);
+
+			//compare to the cached markup, innerHTML reads back normalized and never matches
+			if (record.contentHTML !== contentHTML) {
+				record.content.innerHTML = record.contentHTML = contentHTML;
+			}
 
 			//Update links
 			dojo.style(record.promoteHref, "visibility", (!isReadOnly && this.game.village.sim.canPromote(kitten)) ? "visible" : "hidden");
-			record.favoriteHref.innerHTML = kitten.favorite ? "&#9733;" : "&#9734;"; //star-shaped link to reduce visual noise
-			record.leaderHref.innerHTML = kitten.isLeader ? "&#9873;" : "&#9872;"; //flag-shaped link to reduce visual noise
+			var favoriteHTML = kitten.favorite ? "&#9733;" : "&#9734;"; //star-shaped link to reduce visual noise
+			if (record.favoriteHTML !== favoriteHTML) {
+				record.favoriteHref.innerHTML = record.favoriteHTML = favoriteHTML;
+			}
+			var leaderHTML = kitten.isLeader ? "&#9873;" : "&#9872;"; //flag-shaped link to reduce visual noise
+			if (record.leaderHTML !== leaderHTML) {
+				record.leaderHref.innerHTML = record.leaderHTML = leaderHTML;
+			}
 			dojo.style(record.leaderHref, "visibility", this.game.challenges.isActive("anarchy") ? "hidden" : "visible");
 			dojo.style(record.unassignHref, "visibility", (!isReadOnly && kitten.job) ? "visible" : "hidden");
 		}

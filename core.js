@@ -982,6 +982,14 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 	},
 
 	update: function() {
+		//hidden buttons only check if they should reappear, no pricing
+		if (this.model && !this.model.visible) {
+			var visibilityModel = this.controller.initModel(this.opts);
+			this.controller.updateVisible(visibilityModel);
+			if (!visibilityModel.visible) {
+				return;
+			}
+		}
 		this.model = this.controller.fetchModel(this.opts);
 		this.updateEnabled();
 		this.updateVisible();
@@ -1753,9 +1761,9 @@ dojo.declare("com.nuclearunicorn.game.ui.ButtonModern", com.nuclearunicorn.game.
 				dojo.destroy(buttonLink.link);
 				return;
 			}
-			buttonLink.link.textContent = modelLink.title;
-			if (modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
-			if (modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
+			if (buttonLink.link.textContent !== modelLink.title) {buttonLink.link.textContent = modelLink.title;}
+			if (modelLink.cssClass && buttonLink.link.className !== modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
+			if (modelLink.tooltip && buttonLink.link.title !== modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
 			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") !== modelLink.ariaLabel) {
 				buttonLink.link.setAttribute("aria-label", modelLink.ariaLabel);
 			}
@@ -2172,13 +2180,8 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			}
 
 			if (this.toggle || this.remove || this.add) {
-				dojo.removeClass(this.domNode, "bldEnabled");
-				dojo.removeClass(this.domNode, "bldlackResConvert");
-				if (building.lackResConvert) {
-					dojo.toggleClass(this.domNode, "bldlackResConvert", building.on > 0);
-				} else {
-					dojo.toggleClass(this.domNode, "bldEnabled", building.on > 0);
-				}
+				dojo.toggleClass(this.domNode, "bldlackResConvert", !!building.lackResConvert && building.on > 0);
+				dojo.toggleClass(this.domNode, "bldEnabled", !building.lackResConvert && building.on > 0);
 			}
 
 			//--------------- toggle ------------
@@ -2496,7 +2499,6 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingStackableBtn", com.nuclearunico
 		this.inherited(arguments);
 		//recalculate storage caps before re-rendering, or the new buttons see stale limits
 		this.game.updateCaches();
-		this.game.resPool.updateMaxValueAll();
 		this.game.render();
 	}
 
