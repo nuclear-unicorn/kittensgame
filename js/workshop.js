@@ -3653,38 +3653,20 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.Workshop", com.nuclearunicorn.game.
 	},
 
 	renderResources: function(container){
-
-		dojo.empty(container);
-
-		dojo.create("span", { innerHTML: $I("workshop.craftPanel.counts.label") + ":" },container);
-
-		var table = dojo.create("table", { style: {
-			paddingTop: "20px"
-		}}, container);
-
+		var rows = [];
 		var resources = this.game.resPool.resources;
 		for (var i = 0; i < resources.length; i++){
 			var res = resources[i];
 
 			if (res.craftable && res.value){
-				var tr = dojo.create("tr", {}, table);
-
-				dojo.create("td", { innerHTML: res.title || res.name + ":" }, tr);
-				dojo.create("td", { innerHTML: this.game.getDisplayValueExt(res.value) }, tr);
+				rows.push([res.title || res.name + ":", this.game.getDisplayValueExt(res.value)]);
 			}
 		}
+		this.renderTable(container, $I("workshop.craftPanel.counts.label"), rows);
 	},
 
 	renderConsumption: function(container){
-
-		dojo.empty(container);
-
-		dojo.create("span", { innerHTML: $I("workshop.craftPanel.consumption.label") + ":" },container);
-
-		var table = dojo.create("table", { style: {
-			paddingTop: "20px"
-		}}, container);
-
+		var rows = [];
 		var resources = this.game.resPool.resources;
 		var engineerConsumption = this.game.workshop.getConsumptionEngineers();
 
@@ -3692,11 +3674,32 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.Workshop", com.nuclearunicorn.game.
 			var res = resources[i];
 
 			if (engineerConsumption[res.name]){
-				var tr = dojo.create("tr", {}, table);
-
-				dojo.create("td", { innerHTML: res.title || res.name + ":" }, tr);
-				dojo.create("td", { innerHTML: this.game.getDisplayValueExt(engineerConsumption[res.name], null, true) }, tr);
+				rows.push([res.title || res.name + ":", this.game.getDisplayValueExt(engineerConsumption[res.name], null, true)]);
 			}
+		}
+		this.renderTable(container, $I("workshop.craftPanel.consumption.label"), rows);
+	},
+
+	renderTable: function(container, label, rows){
+		var renderedKey = label + "|" + rows.join("|");
+		if (container.renderedKey === renderedKey){
+			return;
+		}
+		container.renderedKey = renderedKey;
+
+		dojo.empty(container);
+
+		dojo.create("span", { innerHTML: label + ":" },container);
+
+		var table = dojo.create("table", { style: {
+			paddingTop: "20px"
+		}}, container);
+
+		for (var i = 0; i < rows.length; i++){
+			var tr = dojo.create("tr", {}, table);
+
+			dojo.create("td", { innerHTML: rows[i][0] }, tr);
+			dojo.create("td", { innerHTML: rows[i][1] }, tr);
 		}
 	},
 
@@ -3731,10 +3734,12 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.Workshop", com.nuclearunicorn.game.
 			this.renderConsumption(this.consumptionTd);
 		}
 
+		var tdTopHTML = "";
 		if (this.tdTop && this.game.science.get("mechanization").researched) {
-			this.tdTop.innerHTML = $I("workshop.craftPanel.header.freeEngineers") + ": " + this.game.village.getFreeEngineers() + " / " + this.game.village.getWorkerKittens("engineer");
-		} else {
-			this.tdTop.innerHTML = "";
+			tdTopHTML = $I("workshop.craftPanel.header.freeEngineers") + ": " + this.game.village.getFreeEngineers() + " / " + this.game.village.getWorkerKittens("engineer");
+		}
+		if (this.tdTop && this.tdTop.renderedKey !== tdTopHTML) {
+			this.tdTop.innerHTML = this.tdTop.renderedKey = tdTopHTML;
 		}
 
 		this.updateTab();
