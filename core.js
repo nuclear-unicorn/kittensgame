@@ -2180,13 +2180,8 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 			}
 
 			if (this.toggle || this.remove || this.add) {
-				dojo.removeClass(this.domNode, "bldEnabled");
-				dojo.removeClass(this.domNode, "bldlackResConvert");
-				if (building.lackResConvert) {
-					dojo.toggleClass(this.domNode, "bldlackResConvert", building.on > 0);
-				} else {
-					dojo.toggleClass(this.domNode, "bldEnabled", building.on > 0);
-				}
+				dojo.toggleClass(this.domNode, "bldlackResConvert", !!building.lackResConvert && building.on > 0);
+				dojo.toggleClass(this.domNode, "bldEnabled", !building.lackResConvert && building.on > 0);
 			}
 
 			//--------------- toggle ------------
