@@ -1761,9 +1761,9 @@ dojo.declare("com.nuclearunicorn.game.ui.ButtonModern", com.nuclearunicorn.game.
 				dojo.destroy(buttonLink.link);
 				return;
 			}
-			buttonLink.link.textContent = modelLink.title;
-			if (modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
-			if (modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
+			if (buttonLink.link.textContent !== modelLink.title) {buttonLink.link.textContent = modelLink.title;}
+			if (modelLink.cssClass && buttonLink.link.className !== modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
+			if (modelLink.tooltip && buttonLink.link.title !== modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
 			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") !== modelLink.ariaLabel) {
 				buttonLink.link.setAttribute("aria-label", modelLink.ariaLabel);
 			}
