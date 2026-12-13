@@ -3266,12 +3266,12 @@ dojo.declare("classes.village.KittenSim", null, {
 		}
 
 		var frequency = 1;
-		if (this.kittens.length > 100){
-			frequency = 5;	//update every 5 ticks
+		if (this.kittens.length > 1000){
+			frequency = 20;
 		} else if (this.kittens.length > 500){
-			frequency = 10;	//update every 10 ticks
-		} else if (this.kittens.length > 1000){
-			frequency = 20;	//update every 10 ticks
+			frequency = 10;
+		} else if (this.kittens.length > 100){
+			frequency = 5;
 		}
 
 		//----- WARNING: DO NOT OVERLOOK THIS -----
