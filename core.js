@@ -2496,7 +2496,6 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingStackableBtn", com.nuclearunico
 		this.inherited(arguments);
 		//recalculate storage caps before re-rendering, or the new buttons see stale limits
 		this.game.updateCaches();
-		this.game.resPool.updateMaxValueAll();
 		this.game.render();
 	}
 
