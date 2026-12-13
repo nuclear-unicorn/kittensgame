@@ -741,8 +741,8 @@ var ButtonController = dojo.declare("com.nuclearunicorn.game.ui.ButtonController
 	},
 
 	/**
-	 * Visibility without the full fetchModel (no prices, names or links).
-	 * updateVisible implementations must only rely on what initModel sets.
+	 * Lightweight visibility getter.
+	 * Syntaxic sugar for init/updateVisible
 	 * @param {Record<string, any>} options
 	 * @returns {boolean}
 	 */
@@ -2165,7 +2165,8 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 	update: function(){
 		this.inherited(arguments);
 
-		//we are calling update before render, panic flee; hidden buttons keep a stale model
+		//we are calling update before render, panic flee;
+		//avoid updating model for hidden buttons (it adds up at scale pretty quickly)
 		if (!this.buttonContent || !this.model.visible){
 			return;
 		}
@@ -2871,8 +2872,9 @@ dojo.declare("com.nuclearunicorn.game.ui.tab", [com.nuclearunicorn.game.ui.Conte
  */
 var UIUtils = {
 	/**
-	 * Writes innerHTML only when it differs from the last write.
-	 * innerHTML reads back normalized, so we compare against the string we wrote instead.
+	 * Verify if html is actually different before setting innerHTML
+	 * innerHTML write is a heavy operation even if you update it to the identical string, 
+	 * cause it causes reparse and cascade DOM update
 	 * @param {HTMLElement & {_html?: string}} node
 	 * @param {string} html
 	 */
