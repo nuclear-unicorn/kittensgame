@@ -2363,7 +2363,8 @@ dojo.declare("classes.ui.religion.RefineTearsBtnController", com.nuclearunicorn.
 	},
 
 	refine: function(){
-		this.game.resPool.get("sorrow").value++; //resPool.update() force below maxValue
+		var sorrow = this.game.resPool.get("sorrow");
+		sorrow.value = Math.min(sorrow.value + 1, sorrow.maxValue);
 	}
 });
 

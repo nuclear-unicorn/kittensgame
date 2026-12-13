@@ -5542,6 +5542,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		this.resPool.get("paragon").value = 0;
 		this.ironWill = Boolean(this.ironWill && this.achievements.get("spaceOddity").starUnlocked);
 		//TODO: add some special hidden effect for this mechanics
+		//paragon feeds storage caps
+		this.updateCaches();
 	},
 
 	/**
@@ -6447,6 +6449,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		this.msg(msg);
 		this.resPool.addResEvent("elderBox", -1);
 		this.resPool.addResEvent("wrappingPaper", 1);
+		//gifts may grant (burned) paragon, which feeds storage caps
+		this.updateCaches();
 	},
 
 	unlockAll: function(){

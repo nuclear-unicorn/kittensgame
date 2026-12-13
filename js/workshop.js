@@ -3659,7 +3659,7 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.Workshop", com.nuclearunicorn.game.
 			var res = resources[i];
 
 			if (res.craftable && res.value){
-				rows.push([res.title || res.name + ":", this.game.getDisplayValueExt(res.value)]);
+				rows.push([(res.title || res.name) + ":", this.game.getDisplayValueExt(res.value)]);
 			}
 		}
 		this.renderTable(container, $I("workshop.craftPanel.counts.label"), rows);
@@ -3674,33 +3674,18 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.Workshop", com.nuclearunicorn.game.
 			var res = resources[i];
 
 			if (engineerConsumption[res.name]){
-				rows.push([res.title || res.name + ":", this.game.getDisplayValueExt(engineerConsumption[res.name], null, true)]);
+				rows.push([(res.title || res.name) + ":", this.game.getDisplayValueExt(engineerConsumption[res.name], null, true)]);
 			}
 		}
 		this.renderTable(container, $I("workshop.craftPanel.consumption.label"), rows);
 	},
 
 	renderTable: function(container, label, rows){
-		var renderedKey = label + "|" + rows.join("|");
-		if (container.renderedKey === renderedKey){
-			return;
-		}
-		container.renderedKey = renderedKey;
-
-		dojo.empty(container);
-
-		dojo.create("span", { innerHTML: label + ":" },container);
-
-		var table = dojo.create("table", { style: {
-			paddingTop: "20px"
-		}}, container);
-
+		var html = "<span>" + label + ":</span><table style=\"padding-top: 20px\">";
 		for (var i = 0; i < rows.length; i++){
-			var tr = dojo.create("tr", {}, table);
-
-			dojo.create("td", { innerHTML: rows[i][0] }, tr);
-			dojo.create("td", { innerHTML: rows[i][1] }, tr);
+			html += "<tr><td>" + rows[i][0] + "</td><td>" + rows[i][1] + "</td></tr>";
 		}
+		UIUtils.setHTML(container, html + "</table>");
 	},
 
 	createBtn: function(upgrade) {
@@ -3734,12 +3719,10 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.Workshop", com.nuclearunicorn.game.
 			this.renderConsumption(this.consumptionTd);
 		}
 
-		var tdTopHTML = "";
-		if (this.tdTop && this.game.science.get("mechanization").researched) {
-			tdTopHTML = $I("workshop.craftPanel.header.freeEngineers") + ": " + this.game.village.getFreeEngineers() + " / " + this.game.village.getWorkerKittens("engineer");
-		}
-		if (this.tdTop && this.tdTop.renderedKey !== tdTopHTML) {
-			this.tdTop.innerHTML = this.tdTop.renderedKey = tdTopHTML;
+		if (this.tdTop) {
+			UIUtils.setHTML(this.tdTop, this.game.science.get("mechanization").researched
+				? $I("workshop.craftPanel.header.freeEngineers") + ": " + this.game.village.getFreeEngineers() + " / " + this.game.village.getWorkerKittens("engineer")
+				: "");
 		}
 
 		this.updateTab();

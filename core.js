@@ -740,6 +740,18 @@ var ButtonController = dojo.declare("com.nuclearunicorn.game.ui.ButtonController
 		}
 	},
 
+	/**
+	 * Visibility without the full fetchModel (no prices, names or links).
+	 * updateVisible implementations must only rely on what initModel sets.
+	 * @param {Record<string, any>} options
+	 * @returns {boolean}
+	 */
+	isVisible: function(options) {
+		var model = this.initModel(options);
+		this.updateVisible(model);
+		return !!model.visible;
+	},
+
 	getPrices: function(model){
 		return model.options.prices || [];
 	},
@@ -983,20 +995,16 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 	update: function() {
 		//hidden buttons only check if they should reappear, no pricing
-		if (this.model && !this.model.visible) {
-			var visibilityModel = this.controller.initModel(this.opts);
-			this.controller.updateVisible(visibilityModel);
-			if (!visibilityModel.visible) {
-				return;
-			}
+		if (this.model && !this.model.visible && !this.controller.isVisible(this.opts)) {
+			return;
 		}
 		this.model = this.controller.fetchModel(this.opts);
 		this.updateEnabled();
 		this.updateVisible();
 
 		//can be potentially dangerous given that we now have markup in the model titles
-		if (this.buttonTitle && this.buttonTitle.innerHTML != this.model.name){
-			this.buttonTitle.innerHTML = this.model.name;
+		if (this.buttonTitle){
+			UIUtils.setHTML(this.buttonTitle, this.model.name);
 		}
 	},
 
@@ -2157,8 +2165,8 @@ dojo.declare("com.nuclearunicorn.game.ui.BuildingBtn", com.nuclearunicorn.game.u
 	update: function(){
 		this.inherited(arguments);
 
-		//we are calling update before render, panic flee
-		if (!this.buttonContent){
+		//we are calling update before render, panic flee; hidden buttons keep a stale model
+		if (!this.buttonContent || !this.model.visible){
 			return;
 		}
 
@@ -2862,6 +2870,18 @@ dojo.declare("com.nuclearunicorn.game.ui.tab", [com.nuclearunicorn.game.ui.Conte
  * }
  */
 var UIUtils = {
+	/**
+	 * Writes innerHTML only when it differs from the last write.
+	 * innerHTML reads back normalized, so we compare against the string we wrote instead.
+	 * @param {HTMLElement & {_html?: string}} node
+	 * @param {string} html
+	 */
+	setHTML: function(node, html) {
+		if (node._html !== html) {
+			node.innerHTML = node._html = html;
+		}
+	},
+
 	attachTooltip: function(game, container, topPosition, leftPosition, htmlProvider) {
 		var gameNode = dojo.byId("game");
 		var tooltip = dojo.byId("tooltip");

@@ -732,10 +732,6 @@ dojo.declare("classes.managers.ResourceManager", com.nuclearunicorn.core.TabMana
 
 		for (var i in this.resources){
 			var res = this.resources[i];
-			//caps are refreshed in updateCaches, these two are still clamped every tick
-			if (res.name == "sorrow" || res.name == "elderBox"){
-				res.value = Math.min(res.value, res.maxValue);
-			}
 
 			if (res.name == "sorrow"){
 				continue;
@@ -789,11 +785,13 @@ dojo.declare("classes.managers.ResourceManager", com.nuclearunicorn.core.TabMana
 		if (res.name == "elderBox") {
 			//Present boxes cannot be stockpiled.
 			res.maxValue = 1;
+			res.value = Math.min(res.value, res.maxValue);
 			return;
 		}
 		var game = this.game;
 		if (res.name == "sorrow"){
 			res.maxValue = 17 + (game.getEffect("blsLimit") || 0);
+			res.value = Math.min(res.value, res.maxValue);
 			return;
 		}
 

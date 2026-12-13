@@ -169,6 +169,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     activeTabId: "Bonfire",
     //tab that is currently in the DOM, differs from activeTabId during a tab switch
     renderedTabId: null,
+    //leader trait whose tab highlight is in the DOM, undefined forces a reapply
+    leaderTraitApplied: undefined,
+    calendarSignColor: null,
 
     keyStates: {
         shiftKey: false,
@@ -408,6 +411,8 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         var savedFocus = UIUtils.captureFocus(container);
         var isTabSwitch = this.renderedTabId !== this.activeTabId;
         this.renderedTabId = this.activeTabId;
+        //tab links are recreated below
+        this.leaderTraitApplied = undefined;
 
         //unmount everything that relies on the container
         for (var i in this.dirtyComponents){
@@ -659,6 +664,8 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
     //---------------------------------------------------------------
     update: function(){
+        //the title is the only UI visible from a background tab
+        this.updateTitle();
         //the worker keeps ticking in background tabs, skip UI updates
         if (document.hidden) {
             return;
@@ -708,10 +715,12 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 				tab.update();
 			}
         }
-        //only touch the tabs when the leader trait changes
-        if (this.game.village.leader && !dojo.query("a.tab.traitLeaderBonus." + this.game.village.leader.trait.name).length) {
+        //only touch the tabs when the leader trait changes, render() resets this
+        var leaderTrait = this.game.village.leader ? this.game.village.leader.trait.name : null;
+        if (this.leaderTraitApplied !== leaderTrait) {
+            this.leaderTraitApplied = leaderTrait;
             dojo.query("a.tab.traitLeaderBonus").removeClass("traitLeaderBonus engineer metallurgist chemist merchant manager scientist wise");
-            switch (this.game.village.leader.trait.name) {
+            switch (leaderTrait) {
                 case "engineer": // Crafting bonuses
                     dojo.query("a.tab.Workshop").addClass("traitLeaderBonus" + " engineer");
                     break;
@@ -781,28 +790,35 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
                 year = this.game.getDisplayValueExt(year, false, false, 0);
             }
 
-            var calendarHTML = $I("calendar.year.full", [year.toLocaleString(), seasonTitle + mod, Math.floor(calendar.day)]);
-            if (calendarDiv.renderedKey !== calendarHTML) {
-                calendarDiv.innerHTML = calendarDiv.renderedKey = calendarHTML;
-            }
-            document.title = $I("navbar.title") + " - " + $I("calendar.year.full", [this.game.getDisplayValueExt(calendar.year), seasonTitle, Math.floor(calendar.day)]);
-
-            if (this.game.ironWill && calendar.observeBtn) {
-                document.title = $I("ui.event.notice") + document.title;
-            }
+            UIUtils.setHTML(calendarDiv, $I("calendar.year.full", [year.toLocaleString(), seasonTitle + mod, Math.floor(calendar.day)]));
 
             var calendarSignSpan = dojo.byId("calendarSign");
             var cycle = calendar.cycles[calendar.cycle];
             if (cycle && this.game.science.get("astronomy").researched) {
-                calendarSignSpan.style.color = calendar.cycleYearColor();
-                if (calendarSignSpan.renderedKey !== cycle.glyph) {
-                    calendarSignSpan.innerHTML = cycle.glyph + " ";
-                    calendarSignSpan.renderedKey = cycle.glyph;
+                //style.color reads back normalized, compare against the last written value
+                var cycleColor = calendar.cycleYearColor();
+                if (this.calendarSignColor !== cycleColor) {
+                    calendarSignSpan.style.color = this.calendarSignColor = cycleColor;
                 }
+                UIUtils.setHTML(calendarSignSpan, cycle.glyph + " ");
             }
         } else {
-            calendarDiv.textContent = seasonTitle;
-            calendarDiv.renderedKey = null;
+            UIUtils.setHTML(calendarDiv, seasonTitle);
+        }
+    },
+
+    updateTitle: function(){
+        var calendar = this.game.calendar;
+        if (!this.game.science.get("calendar").researched){
+            return;
+        }
+        var title = $I("navbar.title") + " - " + $I("calendar.year.full", [this.game.getDisplayValueExt(calendar.year), calendar.getCurSeasonTitle(), Math.floor(calendar.day)]);
+        //iron will players rely on this to spot astronomical events from a background tab
+        if (this.game.ironWill && calendar.observeBtn) {
+            title = $I("ui.event.notice") + title;
+        }
+        if (document.title !== title) {
+            document.title = title;
         }
     },
     //--------------------------------------------
