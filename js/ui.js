@@ -704,7 +704,8 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 				tab.update();
 			}
         }
-        if (this.game.village.leader) {
+        //only touch the tabs when the leader trait changes
+        if (this.game.village.leader && !dojo.query("a.tab.traitLeaderBonus." + this.game.village.leader.trait.name).length) {
             dojo.query("a.tab.traitLeaderBonus").removeClass("traitLeaderBonus engineer metallurgist chemist merchant manager scientist wise");
             switch (this.game.village.leader.trait.name) {
                 case "engineer": // Crafting bonuses
