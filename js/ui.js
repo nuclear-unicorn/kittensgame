@@ -169,8 +169,8 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     activeTabId: "Bonfire",
     //tab that is currently in the DOM, differs from activeTabId during a tab switch
     renderedTabId: null,
-    //leader trait whose tab highlight is in the DOM, undefined forces a reapply
-    leaderTraitApplied: undefined,
+    //leader trait whose tab highlight is in the DOM
+    leaderTraitApplied: null,
     calendarSignColor: null,
 
     keyStates: {
@@ -319,7 +319,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
             var targetType = event.target.type;
 			var isInputElement = event.target.tagName === "TEXTAREA" ||
-				event.target.tagName === "SELECT" || event.target.isContentEditable ||
+				event.target.tagName == "SELECT" || event.target.isContentEditable ||
 				(event.target.tagName === "INPUT" && (
                     targetType === "text" || targetType === "number" || targetType === "password" || targetType === "email"
                 ));
@@ -409,10 +409,10 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
         //the whole tab is rebuilt below, so remember the focused control and put focus back after
         var savedFocus = UIUtils.captureFocus(container);
-        var isTabSwitch = this.renderedTabId !== this.activeTabId;
+        var isTabSwitch = this.renderedTabId != this.activeTabId;
         this.renderedTabId = this.activeTabId;
-        //tab links are recreated below
-        this.leaderTraitApplied = undefined;
+        //tab links are recreated below without the highlight
+        this.leaderTraitApplied = null;
 
         //unmount everything that relies on the container
         for (var i in this.dirtyComponents){
@@ -717,7 +717,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         }
         //only touch the tabs when the leader trait changes, render() resets this
         var leaderTrait = this.game.village.leader ? this.game.village.leader.trait.name : null;
-        if (this.leaderTraitApplied !== leaderTrait) {
+        if (this.leaderTraitApplied != leaderTrait) {
             this.leaderTraitApplied = leaderTrait;
             dojo.query("a.tab.traitLeaderBonus").removeClass("traitLeaderBonus engineer metallurgist chemist merchant manager scientist wise");
             switch (leaderTrait) {
@@ -797,7 +797,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
             if (cycle && this.game.science.get("astronomy").researched) {
                 //style.color reads back normalized, compare against the last written value
                 var cycleColor = calendar.cycleYearColor();
-                if (this.calendarSignColor !== cycleColor) {
+                if (this.calendarSignColor != cycleColor) {
                     calendarSignSpan.style.color = this.calendarSignColor = cycleColor;
                 }
                 UIUtils.setHTML(calendarSignSpan, cycle.glyph + " ");
@@ -817,7 +817,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         if (this.game.ironWill && calendar.observeBtn) {
             title = $I("ui.event.notice") + title;
         }
-        if (document.title !== title) {
+        if (document.title != title) {
             document.title = title;
         }
     },

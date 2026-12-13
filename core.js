@@ -988,7 +988,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 		//runs every tick, only touch the DOM on change
 		var ariaDisabled = this.model.enabled ? "false" : "true";
-		if (this.buttonTitle && this.buttonTitle.getAttribute("aria-disabled") !== ariaDisabled){
+		if (this.buttonTitle && this.buttonTitle.getAttribute("aria-disabled") != ariaDisabled){
 			this.buttonTitle.setAttribute("aria-disabled", ariaDisabled);
 		}
 	},
@@ -1100,7 +1100,7 @@ dojo.declare("com.nuclearunicorn.game.ui.Button", com.nuclearunicorn.core.Contro
 
 	onKeyPress: function(e){
 		//Enter on a sell/on/off link must not also buy the building
-		if (e.key == "Enter" && (e.target === this.buttonTitle || e.target === this.domNode)){
+		if (e.key == "Enter" && (e.target == this.buttonTitle || e.target == this.domNode)){
 			this.onClick(e);
 		}
 	},
@@ -1769,10 +1769,10 @@ dojo.declare("com.nuclearunicorn.game.ui.ButtonModern", com.nuclearunicorn.game.
 				dojo.destroy(buttonLink.link);
 				return;
 			}
-			if (buttonLink.link.textContent !== modelLink.title) {buttonLink.link.textContent = modelLink.title;}
-			if (modelLink.cssClass && buttonLink.link.className !== modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
-			if (modelLink.tooltip && buttonLink.link.title !== modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
-			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") !== modelLink.ariaLabel) {
+			if (buttonLink.link.textContent != modelLink.title) {buttonLink.link.textContent = modelLink.title;}
+			if (modelLink.cssClass && buttonLink.link.className != modelLink.cssClass) {buttonLink.link.className = modelLink.cssClass;}
+			if (modelLink.tooltip && buttonLink.link.title != modelLink.tooltip) {buttonLink.link.title = modelLink.tooltip;}
+			if (modelLink.ariaLabel && buttonLink.link.getAttribute("aria-label") != modelLink.ariaLabel) {
 				buttonLink.link.setAttribute("aria-label", modelLink.ariaLabel);
 			}
 			dojo.style(buttonLink.link, "display", modelLink.visible === undefined || modelLink.visible ? "" : "none");
@@ -2877,7 +2877,7 @@ var UIUtils = {
 	 * @param {string} html
 	 */
 	setHTML: function(node, html) {
-		if (node._html !== html) {
+		if (node._html != html) {
 			node.innerHTML = node._html = html;
 		}
 	},
@@ -2965,11 +2965,11 @@ var UIUtils = {
 	/* Child-index path from container to the focused element, to refocus it after a full re-render */
 	captureFocus: function(container){
 		var el = /** @type {Element|null} */ (document.activeElement);
-		if (!el || el === container || !container.contains(el)) {
+		if (!el || el == container || !container.contains(el)) {
 			return null;
 		}
 		var path = [];
-		for (; el && el !== container; el = el.parentElement) {
+		for (; el && el != container; el = el.parentElement) {
 			path.unshift(Array.prototype.indexOf.call(/** @type {Element} */ (el.parentElement).children, el));
 		}
 		return path;
@@ -2980,7 +2980,7 @@ var UIUtils = {
 		for (var i = 0; el && i < path.length; i++) {
 			el = el.children[path[i]];
 		}
-		if (el && el !== container) {
+		if (el && el != container) {
 			el.focus({preventScroll: true});
 		}
 	}
