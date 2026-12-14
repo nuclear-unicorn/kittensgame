@@ -789,6 +789,10 @@ dojo.declare("classes.managers.ResourceManager", com.nuclearunicorn.core.TabMana
 			return;
 		}
 		var game = this.game;
+		if (res.name == "kittens") {
+			res.maxValue = game.village.sim.maxKittens;
+			return;
+		}
 		if (res.name == "sorrow"){
 			res.maxValue = 17 + (game.getEffect("blsLimit") || 0);
 			res.value = Math.min(res.value, res.maxValue);
