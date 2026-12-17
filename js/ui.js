@@ -167,6 +167,11 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
     //current selected game tab
     activeTabId: "Bonfire",
+    //tab that is currently in the DOM, differs from activeTabId during a tab switch
+    renderedTabId: null,
+    //leader trait whose tab highlight is in the DOM
+    leaderTraitApplied: null,
+    calendarSignColor: null,
 
     keyStates: {
         shiftKey: false,
@@ -188,6 +193,16 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         dojo.connect($("html")[0],"onclick", this, function() {
             this.game.stats.getStat("totalClicks").val += 1;
         });
+
+        //tooltips follow keyboard focus only for keyboard users, so a mouse click doesn't leave a stuck popup
+        document.addEventListener("keydown", function(e) {
+            if (e.key == "Tab" || e.key.indexOf("Arrow") == 0) {
+                UIUtils.isKeyboardNav = true;
+            }
+        }, true);
+        document.addEventListener("pointerdown", function() {
+            UIUtils.isKeyboardNav = false;
+        }, true);
 
         dojo.connect($("html")[0], "onkeyup", this, function (event) {
 
@@ -304,6 +319,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
             var targetType = event.target.type;
 			var isInputElement = event.target.tagName === "TEXTAREA" ||
+				event.target.tagName == "SELECT" || event.target.isContentEditable ||
 				(event.target.tagName === "INPUT" && (
                     targetType === "text" || targetType === "number" || targetType === "password" || targetType === "email"
                 ));
@@ -391,6 +407,13 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
         var container = dojo.byId(this.containerId);
 
+        //the whole tab is rebuilt below, so remember the focused control and put focus back after
+        var savedFocus = UIUtils.captureFocus(container);
+        var isTabSwitch = this.renderedTabId != this.activeTabId;
+        this.renderedTabId = this.activeTabId;
+        //tab links are recreated below without the highlight
+        this.leaderTraitApplied = null;
+
         //unmount everything that relies on the container
         for (var i in this.dirtyComponents){
             this.dirtyComponents[i].destroy();
@@ -398,7 +421,11 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         this.dirtyComponents = [];
         dojo.empty(container);
 
-        var tabNavigationDiv = dojo.create("div", { className: "tabsContainer"}, container);
+        var tabNavigationDiv = dojo.create("div", {
+            className: "tabsContainer",
+            role: "navigation",
+            "aria-label": $I("ui.web.aria.tabs")
+        }, container);
 
         //TODO: remove hardcoded id?
         //this.toolbar.render(dojo.byId("headerToolbar"));
@@ -431,6 +458,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
             if (this.activeTabId == tab.tabId){
                 dojo.addClass(tabLink, "activeTab");
+                tabLink.setAttribute("aria-current", "page");
             }
 
 
@@ -445,7 +473,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
             );
 
             if (i < visibleTabs.length - 1){
-                dojo.create("span", {innerHTML:" | "}, tabNavigationDiv);
+                dojo.create("span", {innerHTML:" | ", "aria-hidden": "true"}, tabNavigationDiv);
             }
         }
 
@@ -455,13 +483,25 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
             if (this.activeTabId == tab.tabId){
 
                 var divContainer = dojo.create("div", {
-                    className: "tabInner " + tab.tabId
+                    className: "tabInner " + tab.tabId,
+                    role: "region",
+                    "aria-label": tab.domNode ? tab.domNode.textContent : ""
                 }, container);
 
                 tab.render(divContainer);
 
                 break;
             }
+        }
+
+        if (savedFocus && isTabSwitch){
+            //focus was in the old tab, which is gone: land on the new tab's link
+            var activeTabLink = dojo.query(".tabsContainer .activeTab", container)[0];
+            if (activeTabLink) {
+                activeTabLink.focus({preventScroll: true});
+            }
+        } else {
+            UIUtils.restoreFocus(container, savedFocus);
         }
 
 
@@ -624,6 +664,12 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 
     //---------------------------------------------------------------
     update: function(){
+        //the title is the only UI visible from a background tab
+        this.updateTitle();
+        //the worker keeps ticking in background tabs, skip UI updates
+        if (document.hidden) {
+            return;
+        }
         //TODO: use ui managers?
 		this.updateTabs();
         this.updateFastHunt();
@@ -669,9 +715,12 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
 				tab.update();
 			}
         }
-        if (this.game.village.leader) {
+        //only touch the tabs when the leader trait changes, render() resets this
+        var leaderTrait = this.game.village.leader ? this.game.village.leader.trait.name : null;
+        if (this.leaderTraitApplied != leaderTrait) {
+            this.leaderTraitApplied = leaderTrait;
             dojo.query("a.tab.traitLeaderBonus").removeClass("traitLeaderBonus engineer metallurgist chemist merchant manager scientist wise");
-            switch (this.game.village.leader.trait.name) {
+            switch (leaderTrait) {
                 case "engineer": // Crafting bonuses
                     dojo.query("a.tab.Workshop").addClass("traitLeaderBonus" + " engineer");
                     break;
@@ -741,21 +790,35 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
                 year = this.game.getDisplayValueExt(year, false, false, 0);
             }
 
-            calendarDiv.innerHTML = $I("calendar.year.full", [year.toLocaleString(), seasonTitle + mod, Math.floor(calendar.day)]);
-            document.title = $I("navbar.title") + " - " + $I("calendar.year.full", [this.game.getDisplayValueExt(calendar.year), seasonTitle, Math.floor(calendar.day)]);
-
-            if (this.game.ironWill && calendar.observeBtn) {
-                document.title = "[EVENT!]" + document.title;
-            }
+            UIUtils.setHTML(calendarDiv, $I("calendar.year.full", [year.toLocaleString(), seasonTitle + mod, Math.floor(calendar.day)]));
 
             var calendarSignSpan = dojo.byId("calendarSign");
             var cycle = calendar.cycles[calendar.cycle];
             if (cycle && this.game.science.get("astronomy").researched) {
-                calendarSignSpan.style.color = calendar.cycleYearColor();
-                calendarSignSpan.innerHTML = cycle.glyph + " ";
+                //style.color reads back normalized, compare against the last written value
+                var cycleColor = calendar.cycleYearColor();
+                if (this.calendarSignColor != cycleColor) {
+                    calendarSignSpan.style.color = this.calendarSignColor = cycleColor;
+                }
+                UIUtils.setHTML(calendarSignSpan, cycle.glyph + " ");
             }
         } else {
-            calendarDiv.textContent = seasonTitle;
+            UIUtils.setHTML(calendarDiv, seasonTitle);
+        }
+    },
+
+    updateTitle: function(){
+        var calendar = this.game.calendar;
+        if (!this.game.science.get("calendar").researched){
+            return;
+        }
+        var title = $I("navbar.title") + " - " + $I("calendar.year.full", [this.game.getDisplayValueExt(calendar.year), calendar.getCurSeasonTitle(), Math.floor(calendar.day)]);
+        //iron will players rely on this to spot astronomical events from a background tab
+        if (this.game.ironWill && calendar.observeBtn) {
+            title = $I("ui.event.notice") + title;
+        }
+        if (document.title != title) {
+            document.title = title;
         }
     },
     //--------------------------------------------

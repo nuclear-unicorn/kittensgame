@@ -729,7 +729,9 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
 
 		this.adjustCryptoPrice();
 
-		this.game.upgrade({policies: ["authocracy"]}); //policy hack
+		//policy hack, picked up by the next updateCaches
+		var authocracy = this.game.science.getPolicy("authocracy");
+		authocracy.calculateEffects(authocracy, this.game);
 	},
 
 	fastForward: function(daysOffset){

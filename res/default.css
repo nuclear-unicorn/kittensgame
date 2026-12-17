@@ -866,8 +866,19 @@ label:hover {
     transform: translateY(-50%);
 }
 
+/* visually replaced by the label glyph, but kept focusable and visible to screen readers */
 #optionsDiv input[type="checkbox"] {
-	display: none;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	opacity: 0;
+}
+
+#optionsDiv input[type="checkbox"]:focus-visible + label {
+	outline: 2px auto;
 }
 
 #optionsDiv input[type="checkbox"] + label:before {
@@ -2169,3 +2180,25 @@ body.preview-mode .btn.small-text span {
     font-size: 100%;
 }
 
+
+/* ---------------- screen readers ---------------- */
+/* Visually hidden, still read by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* The focusable part of a game button is its title, ring the whole button instead */
+.btn .btnTitle:focus {
+    outline: none;
+}
+.btn:has(.btnTitle:focus-visible) {
+    outline: 2px auto;
+}

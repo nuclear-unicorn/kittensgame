@@ -364,6 +364,8 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.SettingsTab", com.nuclearunicorn.ga
 			for: setting.name + "I",
 			innerHTML: setting.label || setting.mobileTitle || setting.name //Use setting.name if neither label nor mobileTitle are defined
 		}, container);
+		//explicit name, otherwise the themed ::before glyph ("v", "·", ballot boxes...) gets read out
+		checkbox.setAttribute("aria-label", label.textContent || "");
 		if (setting.devModeOnly) {
 			dojo.attr(label, "title", $I("ui.option.dev.mode.only"));
 		}
@@ -377,6 +379,10 @@ dojo.declare("com.nuclearunicorn.game.ui.tab.SettingsTab", com.nuclearunicorn.ga
 			UIUtils.attachTooltip(this.game, hint, 0, 20, function() {
 				return "<div class='option-tooltip'>" + tooltipHTML + "</div>";
 			});
+			//the hover-only hint is unreachable by keyboard, so the checkbox carries it
+			hint.setAttribute("aria-hidden", "true");
+			dojo.create("span", {id: setting.name + "Desc", innerHTML: tooltipHTML, style: {display: "none"}}, container);
+			checkbox.setAttribute("aria-describedby", setting.name + "Desc");
 		}
 		dojo.create("br", {}, container); //Put each option on a separate line.
 

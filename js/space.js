@@ -30,10 +30,11 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 			{name: "science", val: 100000},
 			{name: "starchart", val: 250}
 		],
-        unlocks: {
-            planet: ["cath"],
-            spaceMission: ["moonMission"]
-        }
+		unlocks: {
+			planet: ["cath"],
+			spaceMission: ["moonMission"],
+			upgrades: ["hubbleTelescope", "satelliteRadio", "solarSatellites"]
+		}
 	},{
 		name: "moonMission",
 		label: $I("space.moonMission.label"),
@@ -46,7 +47,8 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		],
         unlocks: {
             planet: ["moon"],
-            spaceMission: ["duneMission", "piscineMission"]
+            spaceMission: ["duneMission", "piscineMission"],
+		  upgrades: ["amBases", "mWReactor"]
         }
 	},{
 		name: "duneMission",
@@ -61,7 +63,8 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		unlocks: {
             planet: ["dune"],
             spaceMission: ["heliosMission"],
-			policies:["technocracy", "theocracy", "expansionism"]
+			policies:["technocracy", "theocracy", "expansionism"],
+			upgrades: ["eludiumCracker", "selfDrivingHarvester", "eludiumCentrifuge", "solventBath"]
         }
 	},{
 		name: "piscineMission",
@@ -73,10 +76,11 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 			{name: "starchart", val: 1500},
 			{name: "kerosene", val: 250}
 		],
-        unlocks: {
-            planet: ["piscine"],
-            spaceMission: ["terminusMission"]
-        }
+		unlocks: {
+			planet: ["piscine"],
+			spaceMission: ["terminusMission"],
+			upgrades: ["amReactors"]
+		}
 	},{
 		name: "heliosMission",
 		label: $I("space.heliosMission.label"),
@@ -117,7 +121,8 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		],
 		unlocks: {
 			planet: ["kairo"],
-            spaceMission: ["rorschachMission"]
+			spaceMission: ["rorschachMission"],
+			upgrades: ["amReactors", "relicStation"]
 		}
 	},{
 		name: "rorschachMission",
@@ -1239,6 +1244,10 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		}
 	},
 
+	getIsProgramLaunched: function(name) {
+		return this.getProgram(name).val > 0;
+	},
+
 	getBuilding: function(name) {
 		if (this.metaCache[name]){
 			return this.metaCache[name];
@@ -1286,7 +1295,7 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		for (var i in this.programs){
 			this.programs[i].unlocked = true;
 		}
-		this.game.msg("All space upgrades are unlocked");
+		this.game.msg($I("ui.dev.unlocked.space"));
 	},
 	getEffect: function(effectName){
 		var effect = 0;
@@ -1525,7 +1534,7 @@ dojo.declare("classes.ui.space.PlanetPanel", com.nuclearunicorn.game.ui.Panel, {
 	update: function() {
 		if (!this.planet.reached && this.planet.unlocked && this.planet.routeDays > 0) {
 			var routeSpeed = this.game.getEffect("routeSpeed") != 0 ? this.game.getEffect("routeSpeed") : 1;
-			this.title.innerHTML = this.name + " | ETA: " + this.game.toDisplayDays(Math.round(this.planet.routeDays / routeSpeed));
+			this.title.innerHTML = $I("space.planet.eta", [this.name, this.game.toDisplayDays(Math.round(this.planet.routeDays / routeSpeed))]);
 		} else {
 			this.title.innerHTML = this.name;
 		}

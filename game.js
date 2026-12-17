@@ -25,7 +25,25 @@
 /**
  * Display metadata for one effect. Every field is optional - a bare `{title: ...}`
  * is a valid meta, and `getEffectMeta` falls back to exactly that.
- * @typedef {{title?: string, resName?: string, type?: string, calculation?: string}} EffectMeta
+ * @typedef {object} EffectMeta
+ * @property {string} [title] The i18n string displayed as the name of this effect in tooltips.
+ * @property {string} [resName] If set, this effect is hidden from tooltips until the corresponding resource is unlocked.
+ * @property {"perTick" | "perDay" | "perYear" | "ratio" | "integerRatio" | "hidden" | "energy" | "fixed"} [type]
+ * Controls how the effect value is displayed.
+ * 
+ * - `"perTick"` = value will be formatted as per-tick, per-second, or per-hour,
+ * 			depending on `opts.usePerSecondValues` & the size of the effect
+ * - `"perDay"` = value will be formatted as per-day
+ * - `"perYear"` = value will be formatted as per-year
+ * - `"ratio"` = value will be displayed as a percentage, where `1` means "100.00%"
+ * - `"integerRatio"` = value will be displayed as a percentage, where `1` means "1%"
+ * - `"energy"` = value will be formatted in units of energy & multiplied by global consumption/production modifiers
+ * - `"hidden"` = this effect is always hidden, never displayed in tooltips
+ * - `"fixed"` or `undefined` = no special behavior
+ * @property {"nonProportional"} [calculation] I can't actually find where in the code this gets used.
+ * Use `"nonProportional"` to mark that the effect *could* have nonlinear scaling.
+ * @property {string} [reqFeatureFlag] If set, this effect will be hidden from the player
+ * when the corresponding feature flag is disabled.
  */
 /**
  * A parsed save blob. Every manager owns a top level key and is free to put
@@ -685,10 +703,10 @@ var UndoChange = dojo.declare("classes.game.UndoChange", null, {
 	 */
 	getEventDescription: function(event) {
 		if (typeof(event) !== "object" || !event) {
-			return "Error in getEventDescription: event is invalid.";
+			return $I("undo.error.event.invalid");
 		}
 		if (typeof(event.description) !== "string") {
-			return "Error in getEventDescription: the event has no description defined.\nTell the developers it is from the \"" + event.managerId + "\" manager.";
+			return $I("undo.error.event.description", [event.managerId]);
 		}
 		//Else, the event exists & its description is a string.
 		return event.description;
@@ -2211,6 +2229,17 @@ var EffectsManager = dojo.declare("com.nuclearunicorn.game.EffectsManager", null
                 title: $I("effectsMgr.statics.zebraOutpostPriceRatio.title"),
                 type: "ratio"
             },
+			//Effects related to the biome/map system:
+			"explorerAtk": {
+				title: $I("effectsMgr.statics.explorerAtk.title"),
+				type: "fixed",
+				reqFeatureFlag: "VILLAGE_MAP"
+			},
+			"explorerDef": {
+				title: $I("effectsMgr.statics.explorerDef.title"),
+				type: "fixed",
+				reqFeatureFlag: "VILLAGE_MAP"
+			},
 		}
 	}
 });
@@ -2754,6 +2783,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		
 		this.bld.cacheCathPollutionPerTick();
 
+		this.resPool.updateMaxValueAll();
 		this.updateResources();
 
 	},
@@ -3167,7 +3197,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 				console.trace();
 			}
 
-			this.msg("Unable to load save data. Contact the devs and provide the faulty save file.", "important");
+			this.msg($I("save.error.invalid"), "important");
 			success = false;
 			this.currentSaveIsBroken = true;
 		}
@@ -3213,7 +3243,6 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		}
 		// Calculate effects (needs to be done after all managers and save data are loaded)
 		this.calculateAllEffects();
-		this.resPool.updateMaxValueAll();
 		//------------------------------------
 
 		this.villageTab.visible = this.villageTab.evaluateLocks();
@@ -5103,6 +5132,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		if (effectMeta.type === "hidden") {
 			return null;	//Don't display because it's a hidden effect.
 		}
+		if (effectMeta.reqFeatureFlag) {
+			if (!this.getFeatureFlag(effectMeta.reqFeatureFlag)) {
+				//effectMeta is relevant to a feature which doesn't exist on this version of the game
+				return null; //Don't display
+			}
+		}
 		if (effectMeta.resName && !this.resPool.get(effectMeta.resName).unlocked) {
 			return null;	//hide resource-related effects if we did not unlocked this effect yet
 		}
@@ -5512,6 +5547,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		this.resPool.get("paragon").value = 0;
 		this.ironWill = Boolean(this.ironWill && this.achievements.get("spaceOddity").starUnlocked);
 		//TODO: add some special hidden effect for this mechanics
+		//paragon feeds storage caps
+		this.updateCaches();
 	},
 
 	/**
@@ -6417,6 +6454,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		this.msg(msg);
 		this.resPool.addResEvent("elderBox", -1);
 		this.resPool.addResEvent("wrappingPaper", 1);
+		//gifts may grant (burned) paragon, which feeds storage caps
+		this.updateCaches();
 	},
 
 	unlockAll: function(){

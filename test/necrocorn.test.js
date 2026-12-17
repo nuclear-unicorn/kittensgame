@@ -132,9 +132,10 @@ test("Black Radiances", () => {
 	//Random number from 1 to 100
 	radiance.on = radiance.val = 83;
 	//Random number from 1 to 100
-	game.resPool.get("sorrow").value = 62; //Bypass storage limits because we don't care in this scenario
 	game.resPool.addResEvent("alicorn", 100);
 	game.upgrade({ "zigguratUpgrades": ["marker"], "transcendenceUpgrades": ["blackRadiance"] });
+	//Bypass storage limits because we don't care in this scenario, after upgrade() since cache refresh clamps to the cap
+	game.resPool.get("sorrow").value = 62;
 
 	let blsBoost = 1 + Math.sqrt(61752 / 10000);
 	expect(game.getResourcePerDay("necrocorn")).toBeCloseTo(100 / 1e5 * blsBoost, PRECISION);
@@ -142,8 +143,8 @@ test("Black Radiances", () => {
 	//Let's pick 3 different random numbers from 1 to 100
 	markers.on = markers.val = 74;
 	radiance.on = radiance.val = 14;
-	game.resPool.get("sorrow").value = 71;
 	game.upgrade({ "zigguratUpgrades": ["marker"], "transcendenceUpgrades": ["blackRadiance"] });
+	game.resPool.get("sorrow").value = 71;
 	blsBoost = 1 + Math.sqrt(11928 / 10000);
 	expect(game.getResourcePerDay("necrocorn")).toBeCloseTo(74 / 1e5 * blsBoost, PRECISION);
 });

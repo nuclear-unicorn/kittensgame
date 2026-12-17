@@ -160,7 +160,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			tech: ["philosophy", "machinery", "steel"],
 			policies: ["liberty", "tradition"],
 			upgrades: ["register"],
-			crafts: ["parchment"]
+			crafts: ["parchment", "manuscript"]
 		},
 		flavor: $I("science.writing.flavor")
 	}, {
@@ -184,6 +184,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		prices: [{name : "science", val: 15000}],
 		unlocks: {
 			buildings: ["steamworks"],
+			crafts: ["gear"],
 			upgrades: ["printingPress", "factoryAutomation", "crossbow"]
 		}
 	}, {
@@ -513,7 +514,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		unlocks: {
 			buildings: ["aiCore"],
 			tech: ["quantumCryptography"],
-			upgrades: ["neuralNetworks", "aiEngineers", "machineLearning", "selfDrivingHarvester"]
+			upgrades: ["neuralNetworks", "aiEngineers", "machineLearning", "aiBases", "selfDrivingHarvester"]
 		}
 	}, {
 		name: "quantumCryptography",
@@ -2456,7 +2457,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			this.game.unlock(policy.unlocks);
 		}
 
-		this.game.msg("All techs are unlocked!");
+		this.game.msg($I("ui.dev.unlocked.science"));
 	},
     /*updateEffectCached: function() {
         var effectsBase = this.effectsBase;
