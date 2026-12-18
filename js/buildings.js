@@ -1664,10 +1664,14 @@ dojo.declare("classes.managers.BuildingsManager", com.nuclearunicorn.core.TabMan
 		calculateEffects: function(self, game){
 			self.effects["energyConsumption"] = 2;
 
-			self.effects["scienceMax"] = 0;
+			var scienceCap = 0;
 			if (game.workshop.get("lhc").researched){
-				self.effects["scienceMax"] = 2500;
+				scienceCap += 2500;
 			}
+			if (game.workshop.get("doubleBetaDecay").researched) {
+				scienceCap += 5000;
+			}
+			self.effects["scienceMax"] = scienceCap;
 
 			//------------- limit upgrades ------------
 			var capRatio = 0;

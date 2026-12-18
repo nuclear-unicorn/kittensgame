@@ -623,7 +623,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		],
 		unlocks: {
 			spaceMission: ["duneMission"],
-			upgrades: ["thoriumReactors", "thoriumEngine", "qdot"],
+			upgrades: ["thoriumReactors", "thoriumEngine", "qdot", "doubleBetaDecay"],
 			crafts: ["thorium"]
 		}
 	}, {
@@ -693,7 +693,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		unlocks: {
 			spaceMission: ["kairoMission"],
 			tech: ["terraformation"],
-			upgrades: ["amReactors", "amBases", "amDrive", "amFission"]
+			upgrades: ["amReactors", "amBases", "amDrive", "amFission", "doubleBetaDecay"]
 		}
 	}, {
 		name: "terraformation",
@@ -823,7 +823,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		],
 		unlocks: {
 			tech: ["paradoxalKnowledge"],
-			upgrades: ["voidAspiration"],
+			upgrades: ["voidAspiration", "doubleBetaDecay"],
 			voidSpace: ["cryochambers"],
 			challenges: ["atheism"]
 		},

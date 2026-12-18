@@ -512,13 +512,29 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 		name: "lhc",
 		label: $I("workshop.lhc.label"),
 		description: $I("workshop.lhc.desc"),
-		effects: {
-		},
 		prices:[
 			{ name : "unobtainium", val: 100 },
 			{ name : "science", val: 250000 },
 			{ name : "alloy", val: 150 }
 		],
+		upgrades: {
+			buildings: ["accelerator"]
+		}
+	},{
+		name: "doubleBetaDecay",
+		label: $I("workshop.doubleBetaDecay.label"),
+		description: $I("workshop.doubleBetaDecay.desc"),
+		prices:[
+			{ name : "titanium", val: 1e6 },
+			{ name : "science", val: 100e6 },
+			{ name : "void", val: 10000 },
+			{ name : "thorium", val: 1e9 }
+		],
+		evaluateLocks: function(game) {
+			//Requires antimatter tech because of neutrinoless double beta decay.  Look it up.
+			return game.science.get("antimatter").researched && game.science.get("thorium").researched &&
+			       game.science.get("voidSpace").researched;
+		},
 		upgrades: {
 			buildings: ["accelerator"]
 		}
