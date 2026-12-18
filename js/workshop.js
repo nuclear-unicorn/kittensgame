@@ -2144,7 +2144,7 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 			upgrades: ["latticeQcd"]
 		},
 		evaluateLocks: function(game) {
-			return game.science.get("dimensionalPhysics").researched && game.space.getBuilding("quantumMesh").val > 0;
+			return game.space.getIsProgramLaunched("umbraMission") && game.science.get("dimensionalPhysics").researched;
 		},
 		upgrades: {
 			spaceBuilding: ["quantumMesh"]
@@ -2270,6 +2270,9 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 			{ name: "antimatter", val: 40000 },
 			{ name: "void", val: 1000 }
 		],
+		evaluateLocks: function(game) {
+			return game.space.getIsProgramLaunched("umbraMission") && game.workshop.get("voidAspiration").researched;
+		},
 		upgrades: {
 			spaceBuilding: ["quantumMesh"]
 		}

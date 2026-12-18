@@ -163,7 +163,8 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		],
 		unlocks: {
 			planet: ["umbra"],
-			spaceMission: ["charonMission"]
+			spaceMission: ["charonMission"],
+			upgrades: ["recombinantCoherence", "voidMesh"]
 		}
 	},{
 		name: "charonMission",
@@ -878,9 +879,6 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 					self.effects["antimatterProduction"] = 0.5 * amProductionRatio;
 					self.effects["antimatterMax"] = 200 * amStorageRatio;
 					self.effects["energyConsumption"] = 100 * energyConsumptionRatio;
-				},
-				unlocks: {
-					upgrades: ["recombinantCoherence"]
 				}
 			},{
 				name: "navigationRelay",
