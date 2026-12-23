@@ -1246,7 +1246,7 @@ if (++this.cycleYear >= this.yearsPerCycle) {
 	// TODO Use loadMetadata
 	load: function(saveData){
 		if (saveData.calendar){
-			this.year  = saveData.calendar.year || 0;
+			this.year  = Number(saveData.calendar.year) || 0;
 			this.day  = saveData.calendar.day || 0;
 			this.season  = saveData.calendar.season || 0;
 			this.weather = saveData.calendar.weather || null;

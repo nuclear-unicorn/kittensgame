@@ -3122,7 +3122,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		} else {
 			data = this.decompressLZData(localStorageData);
 		}
-		var saveData = JSON.parse(data);
+		//saves can come from strangers, strip html
+		var saveData = JSON.parse(data, function(key, value){
+			return typeof value == "string" ? value.replace(/[<>]/g, "") : value;
+		});
 
 		//console.log("Parse _parseLSSaveData complete, data:", data, "saveData:", saveData);
 		return saveData;

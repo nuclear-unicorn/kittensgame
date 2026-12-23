@@ -1091,7 +1091,7 @@ test("buyItem internals should work properly for items with no cost", () => {
     var {itemBought, reason} = controller.buyItem(model, null);
     expect(itemBought).toBe(true);
     expect(reason).toBe("item-is-free");
-    expect(handlerResult).toBe("A");
+    expect(handlerResult).toBe("<div class=\"label\"><span class=\"label-content\">A</span></div>");
 
     controller = new classes.game.ui.GatherCatnipButtonController(game);
     model = controller.fetchModel({}); //We don't really need any properties in the model for this one
@@ -1259,4 +1259,18 @@ test("Buying a building should update storage caps before the tab is re-rendered
     game.render = jest.fn(() => maxOnRender = wood.maxValue);
     btn.onClick({});
     expect(maxOnRender).toBeGreaterThan(maxBefore);
+});
+
+test("Saves from strangers must not carry html into the game", () => {
+    var payload = "<img src=x onerror=alert(1)>";
+    var data = JSON.stringify({
+        calendar: {year: payload},
+        village: {kittens: [{name: payload, surname: payload}]}
+    });
+
+    var saveData = game._parseLSSaveData(data);
+
+    expect(JSON.stringify(saveData)).not.toMatch(/[<>]/);
+    game.calendar.load(saveData);
+    expect(game.calendar.year).toBe(0);
 });

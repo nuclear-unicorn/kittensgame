@@ -132,10 +132,7 @@ var Preview = dojo.declare("classes.game.Preview", null, {
 			innerHTML: $I("preview.banner.badge")
 		}, node);
 
-		dojo.create("span", {
-			className: "preview-title",
-			innerHTML: this._saveTitle()
-		}, node);
+		dojo.create("span", {className: "preview-title"}, node).textContent = this._saveTitle();
 
 		dojo.create("a", {
 			className: "preview-exit",
