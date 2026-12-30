@@ -836,7 +836,7 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 				description: $I("space.planet.umbra.quantumMesh.desc"),
 				unlocked: false,
 				requiredTech: ["thorium", "particlePhysics"],
-				priceRatio: 1.25,
+				priceRatio: 1.4,
 				prices: [
 					{name: "antimatter", val: 2000 },
 					{name: "science", val: 25e6 },
@@ -844,9 +844,9 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 					{name: "thorium", val: 32500 }
 				],
 				effects: {
-					"antimatterProduction": 0.5,
-					"antimatterMax": 200,
-					"energyConsumption": 100,
+					"antimatterProduction": 0,
+					"antimatterMax": 0,
+					"energyConsumption": 0,
 					"voidHooverCostReduction": 0
 				},
 				calculateEffects: function(self, game) {
@@ -854,12 +854,6 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 					var amProductionRatio = 1 + umbraRatio;
 					var amStorageRatio = 1 + umbraRatio;
 					var energyConsumptionRatio = 1;
-
-					var yearBonus = game.calendar.darkFutureYears();
-					if (yearBonus < 0){
-						yearBonus = 0;
-					}
-					amProductionRatio *= (1 + game.getUnlimitedDR(yearBonus, 0.075) * 0.01);
 
 					//Calculate multipliers based on the Workshop Upgrades the player has:
 					if (game.workshop.get("recombinantCoherence").researched) {
@@ -877,8 +871,8 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 
 					//Apply multipliers
 					self.effects["antimatterProduction"] = 0.5 * amProductionRatio;
-					self.effects["antimatterMax"] = 200 * amStorageRatio;
-					self.effects["energyConsumption"] = 100 * energyConsumptionRatio;
+					self.effects["antimatterMax"] = 16 * amStorageRatio;
+					self.effects["energyConsumption"] = 25 * energyConsumptionRatio;
 				}
 			},{
 				name: "navigationRelay",

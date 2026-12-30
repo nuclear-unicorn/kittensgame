@@ -2121,10 +2121,10 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 			"spiceRefineryRatio": 0.25
 		},
 		prices: [
-			{ name: "science", val: 675000 },
-			{ name: "gear", val: 6750 },
-			{ name: "alloy", val: 24000 },
-			{ name: "oil", val: 170000 } //Petroleum-based solvent
+			{ name: "science", val: 1e6 },
+			{ name: "gear", val: 10125 },
+			{ name: "alloy", val: 36000 },
+			{ name: "oil", val: 260000 } //Petroleum-based solvent
 		],
 		evaluateLocks: function(game) {
 			return game.space.getIsProgramLaunched("duneMission") && game.science.get("oilProcessing").researched;
@@ -2157,7 +2157,7 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 			{ name: "microchip", val: 10000 }
 		],
 		unlocks: {
-			upgrades: ["latticeQcd"]
+			upgrades: ["latticeQcd", "octupoleWell"]
 		},
 		evaluateLocks: function(game) {
 			return game.space.getIsProgramLaunched("umbraMission") && game.science.get("dimensionalPhysics").researched;
@@ -2171,11 +2171,8 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 		description: $I("workshop.latticeQcd.desc"),
 		prices: [
 			{ name: "science", val: 100e6 },
-			{ name: "gflops", val: 25e6 }
+			{ name: "gflops", val: 25000 }
 		],
-		unlocks: {
-			upgrades: ["octupoleWell"]
-		},
 		upgrades: {
 			spaceBuilding: ["quantumMesh"]
 		}
@@ -2184,7 +2181,7 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 		label: $I("workshop.octupoleWell.label"),
 		description: $I("workshop.octupoleWell.desc"),
 		prices: [
-			{ name: "science", val: 500e6 },
+			{ name: "science", val: 250e6 },
 			{ name: "microchip", val: 750000 },
 			{ name: "temporalFlux", val: 3000 }
 		],

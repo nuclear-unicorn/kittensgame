@@ -1669,7 +1669,7 @@ dojo.declare("classes.managers.BuildingsManager", com.nuclearunicorn.core.TabMan
 				scienceCap += 2500;
 			}
 			if (game.workshop.get("doubleBetaDecay").researched) {
-				scienceCap += 5000;
+				scienceCap += 15000;
 			}
 			self.effects["scienceMax"] = scienceCap;
 
