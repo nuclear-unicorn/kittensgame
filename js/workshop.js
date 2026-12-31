@@ -512,13 +512,29 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 		name: "lhc",
 		label: $I("workshop.lhc.label"),
 		description: $I("workshop.lhc.desc"),
-		effects: {
-		},
 		prices:[
 			{ name : "unobtainium", val: 100 },
 			{ name : "science", val: 250000 },
 			{ name : "alloy", val: 150 }
 		],
+		upgrades: {
+			buildings: ["accelerator"]
+		}
+	},{
+		name: "doubleBetaDecay",
+		label: $I("workshop.doubleBetaDecay.label"),
+		description: $I("workshop.doubleBetaDecay.desc"),
+		prices:[
+			{ name : "titanium", val: 1e6 },
+			{ name : "science", val: 100e6 },
+			{ name : "void", val: 10000 },
+			{ name : "thorium", val: 1e9 }
+		],
+		evaluateLocks: function(game) {
+			//Requires antimatter tech because of neutrinoless double beta decay.  Look it up.
+			return game.science.get("antimatter").researched && game.science.get("thorium").researched &&
+			       game.science.get("voidSpace").researched;
+		},
 		upgrades: {
 			buildings: ["accelerator"]
 		}
@@ -2105,10 +2121,10 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 			"spiceRefineryRatio": 0.25
 		},
 		prices: [
-			{ name: "science", val: 675000 },
-			{ name: "gear", val: 6750 },
-			{ name: "alloy", val: 24000 },
-			{ name: "oil", val: 170000 } //Petroleum-based solvent
+			{ name: "science", val: 1e6 },
+			{ name: "gear", val: 10125 },
+			{ name: "alloy", val: 36000 },
+			{ name: "oil", val: 260000 } //Petroleum-based solvent
 		],
 		evaluateLocks: function(game) {
 			return game.space.getIsProgramLaunched("duneMission") && game.science.get("oilProcessing").researched;
@@ -2130,8 +2146,49 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
 		effects: {
 			"routeSpeed" : 50
 		}
-	},
-	{
+	}, {
+		name: "recombinantCoherence",
+		label: $I("workshop.recombinantCoherence.label"),
+		description: $I("workshop.recombinantCoherence.desc"),
+		prices: [
+			{ name: "science", val: 50e6 },
+			{ name: "eludium", val: 10000 },
+			{ name: "scaffold", val: 1e9 },
+			{ name: "microchip", val: 10000 }
+		],
+		unlocks: {
+			upgrades: ["latticeQcd", "octupoleWell"]
+		},
+		evaluateLocks: function(game) {
+			return game.space.getIsProgramLaunched("umbraMission") && game.science.get("dimensionalPhysics").researched;
+		},
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
+	}, {
+		name: "latticeQcd",
+		label: $I("workshop.latticeQcd.label"),
+		description: $I("workshop.latticeQcd.desc"),
+		prices: [
+			{ name: "science", val: 100e6 },
+			{ name: "gflops", val: 25000 }
+		],
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
+	}, {
+		name: "octupoleWell",
+		label: $I("workshop.octupoleWell.label"),
+		description: $I("workshop.octupoleWell.desc"),
+		prices: [
+			{ name: "science", val: 250e6 },
+			{ name: "microchip", val: 750000 },
+			{ name: "temporalFlux", val: 3000 }
+		],
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
+	}, {
 		name: "spiceNavigation",
 		label: $I("workshop.spiceNavigation.label"),
 		description: $I("workshop.spiceNavigation.desc"),
@@ -2215,8 +2272,23 @@ dojo.declare("classes.managers.WorkshopManager", com.nuclearunicorn.core.TabMana
             { name : "timeCrystal", val: 15 }
         ],
         unlocks: {
+		upgrades: ["voidMesh"],
             voidSpace: ["voidHoover", "voidRift"]
         }
+	}, {
+		name: "voidMesh",
+		label: $I("workshop.voidMesh.label"),
+		description: $I("workshop.voidMesh.desc"),
+		prices: [
+			{ name: "antimatter", val: 40000 },
+			{ name: "void", val: 1000 }
+		],
+		evaluateLocks: function(game) {
+			return game.space.getIsProgramLaunched("umbraMission") && game.workshop.get("voidAspiration").researched;
+		},
+		upgrades: {
+			spaceBuilding: ["quantumMesh"]
+		}
     },{
         name: "distorsion",
         label: $I("workshop.distorsion.label"),

@@ -1639,6 +1639,11 @@ var EffectsManager = dojo.declare("com.nuclearunicorn.game.EffectsManager", null
 				type: "ratio"
 			},
 
+			"voidHooverCostReduction": {
+				title: $I("effectsMgr.statics.voidHooverCostReduction.title"),
+				type: "ratio"
+			},
+
 			"eludiumAutomationBonus": {
 				title: $I("effectsMgr.statics.eludiumAutomationBonus.title"),
 				type: "ratio"

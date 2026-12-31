@@ -622,7 +622,8 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			{name: 	"blueprint", val: 375}
 		],
 		unlocks: {
-			upgrades: ["thoriumReactors", "thoriumEngine", "qdot"],
+			spaceMission: ["duneMission"],
+			upgrades: ["thoriumReactors", "thoriumEngine", "qdot", "doubleBetaDecay"],
 			crafts: ["thorium"]
 		}
 	}, {
@@ -690,8 +691,9 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			{name : "relic",   val: 1}
 		],
 		unlocks: {
+			spaceMission: ["kairoMission"],
 			tech: ["terraformation"],
-			upgrades: ["amReactors", "amBases", "amDrive", "amFission"]
+			upgrades: ["amReactors", "amBases", "amDrive", "amFission", "doubleBetaDecay"]
 		}
 	}, {
 		name: "terraformation",
@@ -751,7 +753,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 			{name : "science", val: 235000}
 		],
 		unlocks: {
-			upgrades: ["energyRifts", "lhc", "transportSuperposition"]
+			upgrades: ["energyRifts", "lhc", "transportSuperposition", "recombinantCoherence"]
 			// tech: ["artificialGravity"] -- see SPACE_EXPL feature flag
 		}
 	}, {
@@ -821,7 +823,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		],
 		unlocks: {
 			tech: ["paradoxalKnowledge"],
-			upgrades: ["voidAspiration"],
+			upgrades: ["voidAspiration", "doubleBetaDecay"],
 			voidSpace: ["cryochambers"],
 			challenges: ["atheism"]
 		},
@@ -1125,7 +1127,7 @@ dojo.declare("classes.managers.ScienceManager", com.nuclearunicorn.core.TabManag
 		blocks:["necrocracy", "radicalXenophobia"],
 		upgrades: {
 			buildings:["library"],
-			spaceBuilding: ["moonBase"]
+			spaceBuilding: ["moonBase", "quantumMesh"]
 		},
 	},
 	{

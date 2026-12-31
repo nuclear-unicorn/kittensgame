@@ -163,7 +163,8 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 		],
 		unlocks: {
 			planet: ["umbra"],
-			spaceMission: ["charonMission"]
+			spaceMission: ["charonMission"],
+			upgrades: ["recombinantCoherence", "voidMesh"]
 		}
 	},{
 		name: "charonMission",
@@ -829,6 +830,50 @@ dojo.declare("classes.managers.SpaceManager", com.nuclearunicorn.core.TabManager
 					self.effects["energyProduction"] =
 						(1 + game.getUnlimitedDR(yearBonus, 0.075) * 0.01) *
 						(1 + game.getEffect("umbraBoostRatio"));
+				}
+			}, {
+				name: "quantumMesh",
+				label: $I("space.planet.umbra.quantumMesh.label"),
+				description: $I("space.planet.umbra.quantumMesh.desc"),
+				unlocked: false,
+				requiredTech: ["thorium", "particlePhysics"],
+				priceRatio: 1.4,
+				prices: [
+					{name: "antimatter", val: 2000 },
+					{name: "science", val: 25e6 },
+					{name: "timeCrystal", val: 50 },
+					{name: "thorium", val: 32500 }
+				],
+				effects: {
+					"antimatterProduction": 0,
+					"antimatterMax": 0,
+					"energyConsumption": 0,
+					"voidHooverCostReduction": 0
+				},
+				calculateEffects: function(self, game) {
+					var umbraRatio = game.getEffect("umbraBoostRatio"); //Provided by Void Rifts
+					var amProductionRatio = 1 + umbraRatio;
+					var amStorageRatio = 1 + umbraRatio;
+					var energyConsumptionRatio = 1;
+
+					//Calculate multipliers based on the Workshop Upgrades the player has:
+					if (game.workshop.get("recombinantCoherence").researched) {
+						amProductionRatio *= 2;
+					}
+					if (game.workshop.get("latticeQcd").researched) {
+						var aiCores = game.bld.get("aiCore").on * (1 + game.getEffect("aiCoreUpgradeBonus"));
+						amProductionRatio *= 1 + 0.01 * aiCores;
+					}
+					if (game.workshop.get("octupoleWell").researched) {
+						amStorageRatio *= 2;
+						energyConsumptionRatio *= 0.8;
+					}
+					self.effects["voidHooverCostReduction"] = game.workshop.get("voidMesh").researched ? 0.01 : 0;
+
+					//Apply multipliers
+					self.effects["antimatterProduction"] = 0.5 * amProductionRatio;
+					self.effects["antimatterMax"] = 16 * amStorageRatio;
+					self.effects["energyConsumption"] = 25 * energyConsumptionRatio;
 				}
 			},{
 				name: "navigationRelay",
