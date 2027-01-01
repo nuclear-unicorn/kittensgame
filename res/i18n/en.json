@@ -2020,7 +2020,7 @@
     "ui.option.pollution": "Disable pollution effects",
     "ui.option.enableMobileUI": "Show additional mobile UI features",
 
-    "queue.alphabeticalToggle": "Sort queue A➛Z",
+    "queue.alphabeticalToggle": "Sort queue inputs A➛Z",
     "queue.add": "Add to queue",
     "queue.length.indicator": "Queue length: {0}/{1}",
     "queue.pause": "Pause queue",
